@@ -53,6 +53,12 @@ describe('Bobo’s Little Messenger — Website-Aware Grounded Companion', () =>
     expect(res.suggestedAction?.targetAct).toBe('playlist');
   });
 
+  it('guides Ayomi to the five wax-sealed Open When envelopes', () => {
+    const res = generateCuratedCompanionReply('What are the Open When envelopes?', BASE_PROGRESS);
+    expect(res.reply).toMatch(/five wax-sealed/i);
+    expect(res.suggestedAction?.targetAct).toBe('open-when');
+  });
+
   it('explains the 3-2-1 countdown, photo heart, playlist, and promise with helpful navigation shortcuts', () => {
     const countdown = generateCuratedCompanionReply('How do I replay the 3-2-1 countdown?', BASE_PROGRESS);
     expect(countdown.reply).toMatch(/3, 2, 1/i);

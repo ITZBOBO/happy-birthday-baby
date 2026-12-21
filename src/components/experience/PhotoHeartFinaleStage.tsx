@@ -6,6 +6,7 @@ import {
   BookOpen,
   Heart,
   Mail,
+  MailOpen,
   Music2,
   RotateCcw,
   Sparkles,
@@ -21,6 +22,7 @@ import styles from './PhotoHeartFinaleStage.module.css';
 interface PhotoHeartFinaleStageProps {
   onOpenAlbum: () => void;
   onOpenPlaylist?: () => void;
+  onOpenWhen?: () => void;
   onReplayAll: () => void;
 }
 
@@ -122,6 +124,7 @@ function TileImage({
 export function PhotoHeartFinaleStage({
   onOpenAlbum,
   onOpenPlaylist,
+  onOpenWhen,
   onReplayAll,
 }: PhotoHeartFinaleStageProps) {
   const tomorrow = EXPERIENCE_CONTENT.ourTomorrow;
@@ -308,6 +311,13 @@ export function PhotoHeartFinaleStage({
           <Mail size={16} aria-hidden="true" />
           <span>Read my promise</span>
         </button>
+
+        {onOpenWhen && (
+          <button type="button" className={styles.primaryAction} onClick={onOpenWhen}>
+            <MailOpen size={15} aria-hidden="true" />
+            <span>Open When…</span>
+          </button>
+        )}
 
         {onOpenPlaylist && (
           <button type="button" className={styles.secondaryAction} onClick={onOpenPlaylist}>

@@ -25,6 +25,7 @@ export const ACT_LABELS: Record<WebsiteAct, string> = {
   celebration: 'Starry Celebration',
   'photo-book': '3D Photo Album',
   playlist: 'Your Soundtrack',
+  'open-when': 'Open When… Letters',
   'heart-finale': '3D Photo Heart',
   'video-one': 'Surprise Video 1',
   'transition-bridge': 'Video Bridge',
@@ -77,6 +78,15 @@ export function generateCuratedCompanionReply(
         mood: 'happy',
         source: 'curated',
         suggestedAction: { label: 'Reveal 3D Photo Heart', targetAct: 'heart-finale' },
+      };
+    }
+
+    if (progress.currentAct === 'open-when') {
+      return {
+        reply: baseGreeting,
+        mood: 'whispering',
+        source: 'curated',
+        suggestedAction: { label: 'Back to 3D Photo Heart', targetAct: 'heart-finale' },
       };
     }
 
@@ -161,7 +171,20 @@ export function generateCuratedCompanionReply(
     };
   }
 
-  // 6. Final Promise Letter specifically
+  // 6. Open When... Wax-Sealed Envelopes
+  if (/\b(open when|envelope|envelopes|wax|seal|miss me|heavy day|can't sleep|cant sleep|letters)\b/i.test(q)) {
+    return {
+      reply: `${sender} left five wax-sealed "Open When…" letters for you to keep and return to anytime: when you need a smile, when a day feels heavy, when you miss him, when you're praying for your next chapter, and when you can't sleep at midnight 💌`,
+      mood: 'whispering',
+      source: 'curated',
+      suggestedAction:
+        progress.currentAct !== 'open-when'
+          ? { label: 'Open your letters', targetAct: 'open-when' }
+          : undefined,
+    };
+  }
+
+  // 7. Final Promise Letter specifically
   if (asksPromise) {
     const sealedLine = progress.promiseCompleted
       ? `You already sealed it in the stars, ${recipient} ✨ You can still open "Read my promise" anytime to revisit ${sender}'s words or listen again.`

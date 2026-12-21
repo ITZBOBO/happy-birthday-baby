@@ -10,6 +10,7 @@ import { ParticleIntroStage } from '@/components/experience/ParticleIntroStage';
 import { CelebrationStage } from '@/components/experience/CelebrationStage';
 import { FlipPhotoBookStage } from '@/components/experience/FlipPhotoBookStage';
 import { PlaylistLoungeStage } from '@/components/experience/PlaylistLoungeStage';
+import { OpenWhenStage } from '@/components/experience/OpenWhenStage';
 import { PhotoHeartFinaleStage } from '@/components/experience/PhotoHeartFinaleStage';
 import { AudioNowPlayingBar } from '@/components/shell/AudioNowPlayingBar';
 import { DiscoveryToast } from '@/components/shell/DiscoveryToast';
@@ -26,6 +27,7 @@ export function ExperienceShell() {
     act === 'celebration' ||
     act === 'photo-book' ||
     act === 'playlist' ||
+    act === 'open-when' ||
     act === 'heart-finale';
 
   const goTo = useCallback((next: WebsiteAct) => {
@@ -91,11 +93,19 @@ export function ExperienceShell() {
           />
         )}
 
+        {act === 'open-when' && (
+          <OpenWhenStage
+            key="act-open-when"
+            onBack={() => goTo('heart-finale')}
+          />
+        )}
+
         {act === 'heart-finale' && (
           <PhotoHeartFinaleStage
             key="act-heart-finale"
             onOpenAlbum={() => goTo('photo-book')}
             onOpenPlaylist={() => goTo('playlist')}
+            onOpenWhen={() => goTo('open-when')}
             onReplayAll={handleReplayAll}
           />
         )}
@@ -108,6 +118,7 @@ export function ExperienceShell() {
       {(act === 'celebration' ||
         act === 'photo-book' ||
         act === 'playlist' ||
+        act === 'open-when' ||
         act === 'heart-finale') && (
         <CompanionOrb currentAct={act} onNavigateAct={handleCompanionNavigate} />
       )}

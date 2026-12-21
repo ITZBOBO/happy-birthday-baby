@@ -247,6 +247,98 @@ export const EXPERIENCE_CONTENT: ExperienceContentConfig = {
   },
 
   // --------------------------------------------------------------------------
+  // "OPEN WHEN..." WAX-SEALED MINI LETTERS (Revisit anytime after today)
+  // Edit any prompt, paragraph, or add optional voice clips in /media/audio/letters/
+  // --------------------------------------------------------------------------
+  openWhen: {
+    eyebrow: 'Letters For Later',
+    title: 'Open When…',
+    subtitle: 'Keep this link close. Break a seal whenever the moment calls for it.',
+    envelopes: [
+      {
+        id: 'open-when-smile',
+        prompt: 'Open when you need a smile',
+        teaser: 'A quick reminder of the light you carry.',
+        sealTone: 'rose',
+        sealMark: '♥',
+        salutation: 'Hey my baby,',
+        paragraphs: [
+          'If today feels a little too serious, pause for five seconds and remember how effortlessly your smile changes the whole atmosphere around you.',
+          'You do not have to try so hard to be wonderful. Just being yourself has already been one of my favorite things to witness.',
+          'Now go look in the mirror once, take a deep breath, and let yourself smile. You deserve every bit of joy coming your way.',
+        ],
+        closing: 'Always cheering for you,',
+        signature: 'Bobo',
+        recordedAudioSrc: '/media/audio/letters/open-when-smile.mp3',
+      },
+      {
+        id: 'open-when-heavy',
+        prompt: 'Open when the day feels heavy',
+        teaser: 'For the quiet evenings when you just need to exhale.',
+        sealTone: 'lavender',
+        sealMark: '✦',
+        salutation: 'My dearest Ayomide,',
+        paragraphs: [
+          'You do not have to carry everything at once, and you do not have to pretend to be strong every single hour of the day.',
+          'Whatever tried to drain your peace today does not get the final word over you. Put your shoulders down, drink some water, and let tonight be gentle.',
+          'I am proud of your grace, even on the days you feel tired. You are deeply loved and you never have to walk through hard seasons alone.',
+        ],
+        closing: 'Right here beside you,',
+        signature: 'Bobo',
+        recordedAudioSrc: '/media/audio/letters/open-when-heavy.mp3',
+      },
+      {
+        id: 'open-when-miss-me',
+        prompt: 'Open when you miss me',
+        teaser: 'Close your eyes for a second and read this slowly.',
+        sealTone: 'crimson',
+        sealMark: '♡',
+        salutation: 'My baby,',
+        paragraphs: [
+          'If you opened this envelope, there is a very high chance I am already thinking about you too.',
+          'Distance or a busy schedule never changes how close I hold you in my heart. Every quiet check-in, every laugh, and every small moment with you still means the world to me.',
+          'Send me a message right now, even if it is just one word. I will always be glad to hear from you.',
+        ],
+        closing: 'Yours, always,',
+        signature: 'Bobo',
+        recordedAudioSrc: '/media/audio/letters/open-when-miss-me.mp3',
+      },
+      {
+        id: 'open-when-praying',
+        prompt: "Open when you're praying for your next chapter",
+        teaser: 'A birthday prayer for every door ahead of you.',
+        sealTone: 'gold',
+        sealMark: '✧',
+        salutation: 'Dear Ayomi Kemisola,',
+        paragraphs: [
+          'May peace guard your heart and clarity light every step you take this year. May the doors meant for you open smoothly, and may every quiet prayer you have whispered find its answer in the best way.',
+          'I pray this new age brings revival to your spirit, laughter to your home, favor in your hands, and goodness that surprises you.',
+          'Keep trusting, keep shining, and never shrink the size of what you are called to become.',
+        ],
+        closing: 'Praying with you and for you,',
+        signature: 'Bobo',
+        recordedAudioSrc: '/media/audio/letters/open-when-praying.mp3',
+      },
+      {
+        id: 'open-when-midnight',
+        prompt: "Open when you can't sleep at midnight",
+        teaser: 'Something calm for the quiet hours.',
+        sealTone: 'indigo',
+        sealMark: '☽',
+        salutation: 'Hey sleepyhead,',
+        paragraphs: [
+          'Put the overthinking down for tonight. Tomorrow does not need to be solved at midnight.',
+          'Go put on REVIVAL or Rahama softly, let the room slow down, and remember how cared for you are.',
+          'Close your eyes, rest well, and wake up gently. Good things are still unfolding for you.',
+        ],
+        closing: 'Sweet dreams, my baby,',
+        signature: 'Bobo',
+        recordedAudioSrc: '/media/audio/letters/open-when-midnight.mp3',
+      },
+    ],
+  },
+
+  // --------------------------------------------------------------------------
   // STAGE 1: THE INVITATION
   // --------------------------------------------------------------------------
   invitation: {
@@ -821,8 +913,10 @@ export const EXPERIENCE_CONTENT: ExperienceContentConfig = {
         'Welcome to your 3D Flipping Photo Album, Ayomi 📖 There are 7 spreads (13 portraits of you!) with typewriter love notes above the book. Tap a page or "Turn page" to flip—and closing the final spread reveals Your Soundtrack!',
       playlist:
         'Look who paid attention to your Top Songs 🤭 Tap any of your 5 favorites—from #1 REVIVAL to Judah (Live)—to play it right here, then tap "Continue to your heart" when you’re ready for the finale!',
+      'open-when':
+        'These are your five wax-sealed "Open When…" letters 💌 Break a seal whenever the moment fits—whether you need a smile, had a heavy day, miss Bobo, are praying for your next chapter, or are up at midnight.',
       'heart-finale':
-        'You made it to your 3D Photo Heart Finale! 💖 Move across the heart to tilt it in 3D, tap any portrait tile to open it up close, and don’t miss "Read my promise" and "Your playlist" right below.',
+        'You made it to your 3D Photo Heart Finale! 💖 Move across the heart to tilt it in 3D, tap any portrait tile to open it up close, and explore "Read my promise", "Open When…", and "Your playlist" right below.',
       'video-one':
         'Sit back and enjoy this birthday moment ✨',
       'transition-bridge':
@@ -852,6 +946,7 @@ export const EXPERIENCE_CONTENT: ExperienceContentConfig = {
       'Act 4 (Your Soundtrack): Right after closing the photo album (and reachable anytime via "Your playlist"), an editorial listening lounge showcases your real YouTube Music Top 5 songs: #1 REVIVAL by Anendlessocean (25 minutes), #2 Prayer No Dey Kill by Akinwande Philip Okikijesu, #3 Reckless Lover by Paul Tomisin, #4 Rahama (Live) by kaestrings, and #5 Judah (Live) by Dunsin Oyekan. Each track plays inline via YouTube (pausing background music automatically) and links directly to YouTube Music.',
       'Act 5 (3D Photo Heart Finale): Displays all 13 of Ayomi’s portraits sculpted into a sharp 21-tile floating 3D glowing heart (18 perimeter portraits + 3 forward hero portraits) that smoothly tilts in 3D as you move or drag across it. Tapping any tile opens that photo up close in a lightbox with its caption and narration controls.',
       'Final Promise Letter: Beneath the 3D Photo Heart, tapping "Read my promise" reveals a deeply sincere letter titled "To Keep Choosing You, Every Season"—communicating love, gratitude, steady support, and excitement for future memories together (note: it is a heartfelt commitment letter, not a marriage proposal). She can read it, listen via voice/AI narration, and tap "Hold this promise in the stars" for a glowing celesta chord moment.',
+      'Open When… Wax-Sealed Letters: Beneath the 3D Photo Heart, tapping "Open When…" opens five tactile wax-sealed envelopes she can return to anytime after her birthday: "Open when you need a smile", "Open when the day feels heavy", "Open when you miss me", "Open when you’re praying for your next chapter", and "Open when you can’t sleep at midnight". Opened seals are remembered automatically.',
       'Music & Audio Controls: A circular sound button in the top-right corner plays gentle birthday background music (and automatically softens during playlist playback and narration so two audio tracks never clash).',
       'Note to owner: You can add real shared facts, favorite treats, or approved birthday notes right here in src/config/content.ts so Bobo’s Little Messenger can reference them without ever inventing memories.',
     ],

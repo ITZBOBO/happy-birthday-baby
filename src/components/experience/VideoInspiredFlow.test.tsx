@@ -5,6 +5,7 @@ import { MotionConfig } from 'framer-motion';
 import { BackgroundMusicToggle } from './BackgroundMusicToggle';
 import { CelebrationStage } from './CelebrationStage';
 import { FlipPhotoBookStage } from './FlipPhotoBookStage';
+import { OpenWhenStage } from './OpenWhenStage';
 import { ParticleIntroStage } from './ParticleIntroStage';
 import { PhotoHeartFinaleStage } from './PhotoHeartFinaleStage';
 import { PlaylistLoungeStage } from './PlaylistLoungeStage';
@@ -175,15 +176,36 @@ describe('New 60fps Video-Inspired Birthday Flow', () => {
     expect(onPlaybackActiveChange).toHaveBeenCalledWith(false);
   });
 
-  it('renders the 21-tile 3D photo heart finale without surprise videos and opens playlist and final promise letter', async () => {
+  it('unseals Open When wax envelopes, unfolds the linen letter, and persists opened count', async () => {
+    const onBack = vi.fn();
+    renderWithMotion(<OpenWhenStage onBack={onBack} />);
+
+    expect(screen.getByText('Open When…')).toBeInTheDocument();
+    expect(screen.getByText('0 of 5 opened')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Open when you need a smile/i }));
+
+    expect(await screen.findByText(/Hey my baby,/i)).toBeInTheDocument();
+    expect(useExperienceStore.getState().openedLetters).toContain('open-when-smile');
+
+    fireEvent.click(screen.getByRole('button', { name: /Fold letter back/i }));
+    expect(screen.getByText('1 of 5 opened')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Back to your heart/i }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders the 21-tile 3D photo heart finale without surprise videos and opens playlist, Open When, and final promise letter', async () => {
     const onOpenAlbum = vi.fn();
     const onOpenPlaylist = vi.fn();
+    const onOpenWhen = vi.fn();
     const onReplayAll = vi.fn();
 
     renderWithMotion(
       <PhotoHeartFinaleStage
         onOpenAlbum={onOpenAlbum}
         onOpenPlaylist={onOpenPlaylist}
+        onOpenWhen={onOpenWhen}
         onReplayAll={onReplayAll}
       />
     );
@@ -193,6 +215,9 @@ describe('New 60fps Video-Inspired Birthday Flow', () => {
 
     const tiles = screen.getAllByRole('button', { name: /View photo:/i });
     expect(tiles).toHaveLength(21);
+
+    fireEvent.click(screen.getByRole('button', { name: /Open When/i }));
+    expect(onOpenWhen).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole('button', { name: /Your playlist/i }));
     expect(onOpenPlaylist).toHaveBeenCalledTimes(1);

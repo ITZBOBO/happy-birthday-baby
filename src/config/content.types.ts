@@ -18,6 +18,7 @@ export type WebsiteAct =
   | 'celebration'
   | 'photo-book'
   | 'playlist'
+  | 'open-when'
   | 'heart-finale'
   | 'video-one'
   | 'transition-bridge'
@@ -293,6 +294,33 @@ export interface PlaylistConfig {
   tracks: PlaylistTrack[];
 }
 
+export type OpenWhenSealTone = 'rose' | 'lavender' | 'crimson' | 'gold' | 'indigo';
+
+export interface OpenWhenEnvelope {
+  id: string;
+  /** Prompt displayed on the sealed envelope, e.g. "Open when you need a smile" */
+  prompt: string;
+  /** Quiet one-line hint beneath the prompt */
+  teaser: string;
+  /** Color of the hand-stamped wax seal medallion */
+  sealTone: OpenWhenSealTone;
+  /** Minimal emblem stamped into the wax seal */
+  sealMark: string;
+  salutation: string;
+  paragraphs: string[];
+  closing: string;
+  signature: string;
+  /** Optional recorded voice clip in /public/media/audio/letters/ */
+  recordedAudioSrc?: string;
+}
+
+export interface OpenWhenConfig {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  envelopes: OpenWhenEnvelope[];
+}
+
 export interface ExperienceContentConfig {
   recipient: {
     fullName: string;
@@ -313,6 +341,7 @@ export interface ExperienceContentConfig {
   };
   bookSpreads: PhotoBookSpread[];
   playlist: PlaylistConfig;
+  openWhen: OpenWhenConfig;
   invitation: {
     preludeLine: string;
     supportingMessage: string;
