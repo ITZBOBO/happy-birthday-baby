@@ -1,0 +1,273 @@
+.stage {
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: clamp(4.2rem, 7.5vh, 5.2rem) clamp(0.85rem, 3vw, 2rem) clamp(5rem, 9vh, 6rem);
+  z-index: 15;
+}
+
+.header {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-lavender);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.35rem + 1.6vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+/* Sharp, Mirror-Symmetric 3D Floating Photo Heart Mosaic */
+.heartStage {
+  position: relative;
+  --heart-size: min(500px, 92vw, 56dvh);
+  width: var(--heart-size);
+  height: calc(var(--heart-size) * 0.94);
+  perspective: 1200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.heartCluster {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 280ms ease-out;
+}
+
+.heartOutlineHalo {
+  position: absolute;
+  inset: 4%;
+  width: 92%;
+  height: 92%;
+  pointer-events: none;
+  filter: drop-shadow(0 0 18px rgba(244, 114, 182, 0.55))
+    drop-shadow(0 0 36px rgba(196, 181, 253, 0.35));
+  transition: opacity 1.1s ease;
+}
+
+.heartPhotoTile {
+  position: absolute;
+  --tile-w: clamp(46px, 8.6vw, 68px);
+  --tile-h: clamp(54px, 10.2vw, 80px);
+  width: var(--tile-w);
+  height: var(--tile-h);
+  margin-left: calc(var(--tile-w) / -2);
+  margin-top: calc(var(--tile-h) / -2);
+  padding: 3px 3px 8px;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow:
+    0 10px 24px rgba(3, 6, 18, 0.65),
+    0 0 18px rgba(245, 183, 209, 0.52),
+    0 0 34px rgba(196, 181, 253, 0.24);
+  transition:
+    left 1.35s cubic-bezier(0.22, 1, 0.36, 1),
+    top 1.35s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms ease;
+  cursor: pointer;
+}
+
+.heartPhotoTileCenter {
+  --tile-w: clamp(54px, 10vw, 78px);
+  --tile-h: clamp(64px, 11.8vw, 92px);
+}
+
+.heartPhotoTile:hover {
+  box-shadow:
+    0 18px 36px rgba(3, 6, 18, 0.78),
+    0 0 30px rgba(244, 114, 182, 0.88),
+    0 0 54px rgba(196, 181, 253, 0.5);
+  z-index: 60 !important;
+}
+
+.tileInner {
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #0c1535;
+}
+
+.tileImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.tileFallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(248, 250, 252, 0.85);
+}
+
+.hue-sapphire {
+  background: linear-gradient(145deg, #1d4ed8, #0f172a);
+}
+
+.hue-lavender {
+  background: linear-gradient(145deg, #7c3aed, #1e1b4b);
+}
+
+.hue-silver {
+  background: linear-gradient(145deg, #64748b, #0f172a);
+}
+
+.hue-rose {
+  background: linear-gradient(145deg, #db2777, #2e1065);
+}
+
+/* Action Dock Below Photo Heart */
+.actionDock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  max-width: 720px;
+}
+
+.primaryAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.78rem 1.45rem;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, rgba(30, 58, 138, 0.94), rgba(109, 64, 178, 0.9));
+  border: 1px solid rgba(245, 183, 209, 0.52);
+  color: var(--color-starlight);
+  font-size: 0.88rem;
+  font-weight: 500;
+  box-shadow: 0 0 28px rgba(245, 183, 209, 0.28);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.primaryAction:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 40px rgba(245, 183, 209, 0.46);
+}
+
+.secondaryAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.68rem 1.2rem;
+  border-radius: var(--radius-pill);
+  background: rgba(12, 22, 54, 0.76);
+  border: 1px solid rgba(196, 181, 253, 0.28);
+  backdrop-filter: blur(12px);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  transition: color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.secondaryAction:hover {
+  color: var(--color-starlight);
+  border-color: rgba(221, 214, 254, 0.55);
+  transform: translateY(-2px);
+}
+
+/* Lightbox Modal for Clicked Mosaic Photo or Final Promise Letter */
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: rgba(3, 6, 18, 0.86);
+  backdrop-filter: blur(18px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(0.9rem, 3vw, 2rem);
+  overflow-y: auto;
+}
+
+.modalCard {
+  width: min(640px, 100%);
+  max-height: 88dvh;
+  overflow-y: auto;
+  border-radius: var(--radius-lg);
+  padding: clamp(1.35rem, 3.5vw, 2.25rem);
+  background:
+    radial-gradient(circle at 80% 10%, rgba(245, 183, 209, 0.14), transparent 48%),
+    linear-gradient(165deg, rgba(14, 24, 58, 0.97), rgba(6, 11, 28, 0.99));
+  border: 1px solid rgba(221, 214, 254, 0.36);
+  box-shadow: var(--shadow-modal), var(--glow-lavender);
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.modalTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.closeBtn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.closeBtn:hover {
+  color: var(--color-starlight);
+  border-color: var(--border-glow);
+}
+
+.photoModalPreview {
+  width: 100%;
+  max-height: 54dvh;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #060b1d;
+  margin: 0 auto;
+  max-width: 360px;
+}
+
+.promisePara {
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+  line-height: 1.85;
+}
+
+.promiseWish {
+  padding: 1rem 1.2rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(30, 58, 138, 0.45), rgba(139, 92, 246, 0.25), rgba(245, 183, 209, 0.16));
+  border: 1px solid rgba(245, 183, 209, 0.34);
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  color: var(--color-starlight);
+}

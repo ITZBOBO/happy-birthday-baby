@@ -1,0 +1,219 @@
+.sanctuary {
+  position: relative;
+  border-radius: var(--radius-xl);
+  padding: clamp(1.5rem, 4.5vw, 3rem);
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 24%, rgba(245, 183, 209, 0.14), transparent 65%),
+    radial-gradient(ellipse 80% 60% at 50% 80%, rgba(30, 58, 138, 0.28), transparent 72%),
+    linear-gradient(180deg, rgba(5, 9, 24, 0.92) 0%, rgba(8, 14, 38, 0.96) 100%);
+  border: 1px solid rgba(221, 214, 254, 0.24);
+  box-shadow: var(--shadow-modal);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  overflow: hidden;
+}
+
+.pathway {
+  width: min(620px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  text-align: center;
+  padding: 1.5rem 0;
+}
+
+.pathwayDots {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.pathStep {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(196, 181, 253, 0.24);
+  border: 1px solid rgba(221, 214, 254, 0.4);
+  transition: all 450ms ease;
+}
+
+.pathStepActive {
+  width: 14px;
+  height: 14px;
+  background: var(--color-starlight);
+  box-shadow: 0 0 18px var(--color-blush), 0 0 32px rgba(196, 181, 253, 0.65);
+}
+
+.reflectionLine {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.55rem, 1.2rem + 1.4vw, 2.45rem);
+  line-height: 1.42;
+  color: var(--color-starlight);
+  min-height: 4.5rem;
+  text-shadow: 0 0 30px rgba(196, 181, 253, 0.28);
+}
+
+.walkBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.85rem 1.85rem;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, rgba(30, 58, 138, 0.9), rgba(92, 56, 160, 0.88));
+  border: 1px solid rgba(245, 183, 209, 0.42);
+  color: var(--color-starlight);
+  font-size: var(--text-sm);
+  box-shadow: 0 0 34px rgba(196, 181, 253, 0.3);
+  transition: transform var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+}
+
+.walkBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 46px rgba(245, 183, 209, 0.42);
+}
+
+/* Converging Celestial Heart Formation */
+.heartFormation {
+  position: relative;
+  width: min(260px, 70vw);
+  height: 210px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.heartSvg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 24px rgba(245, 183, 209, 0.52));
+}
+
+.promiseLetter {
+  width: min(680px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  text-align: left;
+  padding: clamp(1.35rem, 3.5vw, 2.35rem);
+  border-radius: var(--radius-lg);
+  background: rgba(7, 13, 34, 0.72);
+  border: 1px solid rgba(245, 183, 209, 0.26);
+}
+
+.promiseEyebrow {
+  font-size: 0.74rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-blush);
+  text-align: center;
+}
+
+.promiseTitle {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.55rem);
+  font-weight: 500;
+  text-align: center;
+  color: var(--color-starlight);
+  line-height: 1.18;
+}
+
+.promiseSalutation {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.38rem;
+  color: var(--color-lavender-soft);
+  margin-top: 0.4rem;
+}
+
+.promisePara {
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+  line-height: 1.9;
+}
+
+.birthdayBanner {
+  margin-top: 0.65rem;
+  padding: 1.2rem 1.35rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+    135deg,
+    rgba(30, 58, 138, 0.45),
+    rgba(139, 92, 246, 0.28),
+    rgba(245, 183, 209, 0.18)
+  );
+  border: 1px solid rgba(245, 183, 209, 0.34);
+  text-align: center;
+}
+
+.birthdayWishText {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.75rem);
+  color: var(--color-starlight);
+}
+
+.closingBlock {
+  text-align: right;
+  padding-top: 0.5rem;
+}
+
+.closingLine {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.signature {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.8rem;
+  color: var(--color-blush);
+}
+
+.closingActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.85rem;
+  margin-top: 0.5rem;
+}
+
+.quietBtn {
+  padding: 0.65rem 1.3rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: rgba(12, 22, 54, 0.62);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+.quietBtn:hover {
+  color: var(--color-starlight);
+  border-color: var(--border-glow);
+}
+
+.sealedBloom {
+  position: relative;
+  width: 100%;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius-md);
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(245, 183, 209, 0.22),
+    rgba(30, 58, 138, 0.25) 68%,
+    rgba(8, 14, 38, 0.6) 100%
+  );
+  border: 1px solid rgba(245, 183, 209, 0.45);
+  text-align: center;
+  box-shadow: 0 0 36px rgba(245, 183, 209, 0.22);
+}
+
+.sealedBloomText {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.2rem;
+  color: var(--color-starlight);
+}
+

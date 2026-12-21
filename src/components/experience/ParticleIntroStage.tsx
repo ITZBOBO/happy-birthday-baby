@@ -1,0 +1,522 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import { Volume2 } from 'lucide-react';
+import { EXPERIENCE_CONTENT } from '@/config/content';
+import { unlockBrowserAudio } from '@/lib/audioUnlock';
+import styles from './ParticleIntroStage.module.css';
+
+interface ParticleIntroStageProps {
+  onComplete: () => void;
+}
+
+interface MorphParticle {
+  x: number;
+  y: number;
+  tx: number;
+  ty: number;
+  vx: number;
+  vy: number;
+  size: number;
+  color: string;
+  alpha: number;
+}
+
+interface TargetPoint {
+  x: number;
+  y: number;
+}
+
+interface CueStep {
+  /** Seconds elapsed from startTimeSec (synced directly to the 3-2-1 soundtrack!) */
+  atSec: number;
+  kind: 'text' | 'heart' | 'dissolve';
+  label: string;
+}
+
+/**
+ * Exact beat-locked cue sheet matching `countdown-sound.mp4` (starting at 0.90s):
+ *   0.00s -> "3"        (audio 0.90s: crowd shouts "THREE!")
+ *   1.00s -> "2"        (audio 1.90s: crowd shouts "TWO!")
+ *   2.00s -> "1"        (audio 2.90s: crowd shouts "ONE!")
+ *   3.05s -> "HAPPY"    (audio 3.95s: midnight 00:00:00 song drop "Thank you for the...")
+ *   4.20s -> "BIRTHDAY" (audio 5.10s: "...happiest...")
+ *   5.30s -> "TO"       (audio 6.20s: "...year...")
+ *   6.20s -> "AYOMI"    (audio 7.10s: "...of my...")
+ *   7.55s -> "KEMISOLA" (audio 8.45s: "...life...")
+ *   9.05s -> "♥"        (audio 9.95s: glowing pulsing heart through final guitar sustain)
+ *  10.85s -> dissolve   (audio 11.75s..12.45s: fades gently before TikTok chime)
+ */
+const COUNTDOWN_CUE_SHEET: CueStep[] = [
+  { atSec: 0.0, kind: 'text', label: '3' },
+  { atSec: 1.0, kind: 'text', label: '2' },
+  { atSec: 2.0, kind: 'text', label: '1' },
+  { atSec: 3.05, kind: 'text', label: 'HAPPY' },
+  { atSec: 4.2, kind: 'text', label: 'BIRTHDAY' },
+  { atSec: 5.3, kind: 'text', label: 'TO' },
+  { atSec: 6.2, kind: 'text', label: 'AYOMI' },
+  { atSec: 7.55, kind: 'text', label: 'KEMISOLA' },
+  { atSec: 9.05, kind: 'heart', label: '♥' },
+  { atSec: 10.85, kind: 'dissolve', label: '' },
+];
+
+function sampleShapePoints(
+  kind: 'text' | 'heart',
+  text: string,
+  width: number,
+  height: number
+): TargetPoint[] {
+  const off = document.createElement('canvas');
+  off.width = width;
+  off.height = height;
+  const ctx = off.getContext('2d');
+  if (!ctx) return [];
+
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = '#ffffff';
+
+  if (kind === 'text') {
+    const isSingleChar = text.length <= 2;
+    const baseSize = isSingleChar
+      ? Math.min(width * 0.44, height * 0.48, 270)
+      : Math.min((width * 0.82) / Math.max(text.length * 0.62, 1), height * 0.24, 150);
+
+    ctx.font = `700 ${Math.floor(baseSize)}px "Plus Jakarta Sans", system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, width / 2, height / 2);
+  } else {
+    const scale = Math.min(width, height) * 0.015;
+    const cx = width / 2;
+    const cy = height / 2 + scale * 1.4;
+    ctx.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const t = (i / 120) * Math.PI * 2;
+      const hx = 16 * Math.pow(Math.sin(t), 3);
+      const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      const px = cx + hx * scale;
+      const py = cy + hy * scale;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  const data = ctx.getImageData(0, 0, width, height).data;
+  const step = width < 640 ? 5 : 6;
+  const points: TargetPoint[] = [];
+
+  for (let y = 0; y < height; y += step) {
+    for (let x = 0; x < width; x += step) {
+      const alpha = data[(y * width + x) * 4 + 3];
+      if (alpha > 140) {
+        points.push({ x, y });
+      }
+    }
+  }
+  return points;
+}
+
+/**
+ * ACT 1: Signature Midnight-Blue, Soft Lavender & Glowing Blush-Pink
+ * Matrix Letter Rain + Audio-Synchronized 60fps Particle Morph Countdown!
+ * Plays the user's real "3, 2, 1!" countdown & song clip cleanly trimmed
+ * before the TikTok outro, locked millisecond-for-millisecond to the particles.
+ */
+export function ParticleIntroStage({ onComplete }: ParticleIntroStageProps) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const completedRef = useRef(false);
+  const onCompleteRef = useRef(onComplete);
+  const startedRef = useRef(false);
+  const fallbackStartTimeRef = useRef<number | null>(null);
+
+  const [needsTapForSound, setNeedsTapForSound] = useState(false);
+  const [showSkip, setShowSkip] = useState(false);
+  const [currentLabel, setCurrentLabel] = useState('3');
+
+  const audioCfg = EXPERIENCE_CONTENT.particleIntro.countdownAudio;
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
+  const stopAudio = useCallback(() => {
+    const el = audioRef.current;
+    if (el) {
+      el.pause();
+      el.currentTime = 0;
+    }
+  }, []);
+
+  const finishIntro = useCallback(() => {
+    if (completedRef.current) return;
+    completedRef.current = true;
+    stopAudio();
+    onCompleteRef.current();
+  }, [stopAudio]);
+
+  // Pre-park the audio head at the exact "3!" cue once metadata loads
+  useEffect(() => {
+    const el = audioRef.current;
+    if (!el || !audioCfg) return;
+
+    const seekToCue = () => {
+      if (!startedRef.current && el.currentTime < audioCfg.startTimeSec - 0.1) {
+        try {
+          el.currentTime = audioCfg.startTimeSec;
+        } catch {
+          // Ignore if browser delays seeking until playback starts
+        }
+      }
+    };
+
+    el.addEventListener('loadedmetadata', seekToCue);
+    if (el.readyState >= 1) {
+      seekToCue();
+    }
+
+    return () => {
+      el.removeEventListener('loadedmetadata', seekToCue);
+    };
+  }, [audioCfg]);
+
+  // Attempt starting the countdown audio + sequence cleanly
+  const beginSequence = useCallback(
+    async (fromUserGesture: boolean) => {
+      if (startedRef.current) return;
+
+      if (fromUserGesture) {
+        // Trigger WebAudio unlock without awaiting before el.play() so iOS Safari keeps user activation
+        void unlockBrowserAudio();
+      }
+
+      const el = audioRef.current;
+      if (el && audioCfg) {
+        try {
+          el.volume = 1;
+          if (el.readyState >= 1) {
+            el.currentTime = audioCfg.startTimeSec;
+          }
+          await el.play();
+          if (el.readyState >= 1 && el.currentTime < audioCfg.startTimeSec - 0.15) {
+            el.currentTime = audioCfg.startTimeSec;
+          } else if (el.readyState < 1) {
+            const seekOnce = () => {
+              if (el.currentTime < audioCfg.startTimeSec - 0.15) {
+                try {
+                  el.currentTime = audioCfg.startTimeSec;
+                } catch {
+                  // Ignore late seek errors
+                }
+              }
+            };
+            el.addEventListener('loadedmetadata', seekOnce, { once: true });
+          }
+          startedRef.current = true;
+          setNeedsTapForSound(false);
+          return;
+        } catch {
+          if (!fromUserGesture) {
+            // Browser blocked unmuted autoplay on initial load — wait for 1 gentle tap
+            // while Matrix rain keeps falling so she NEVER misses the "3, 2, 1!" sound!
+            setNeedsTapForSound(true);
+            return;
+          }
+        }
+      }
+
+      // Fallback timer mode if audio unavailable even after user tap
+      startedRef.current = true;
+      fallbackStartTimeRef.current = performance.now();
+      setNeedsTapForSound(false);
+    },
+    [audioCfg]
+  );
+
+  // Attempt immediate start on page load; reveal Skip button gently after 2.4s
+  useEffect(() => {
+    const startFrame = window.requestAnimationFrame(() => {
+      void beginSequence(false);
+    });
+    const skipTimer = window.setTimeout(() => setShowSkip(true), 2400);
+
+    return () => {
+      window.cancelAnimationFrame(startFrame);
+      window.clearTimeout(skipTimer);
+      stopAudio();
+    };
+  }, [beginSequence, stopAudio]);
+
+  // Canvas animation loop driven directly by the audio clock once started
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      const quickTimer = window.setTimeout(finishIntro, 1800);
+      return () => window.clearTimeout(quickTimer);
+    }
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+
+    const resize = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Matrix letter rain columns
+    const fontSize = width < 640 ? 13 : 15;
+    const colCount = Math.ceil(width / fontSize);
+    const rainChars = EXPERIENCE_CONTENT.particleIntro.rainText;
+    const drops = Array.from({ length: colCount }, () => Math.random() * -32);
+    const dropSpeeds = Array.from({ length: colCount }, () => 0.38 + Math.random() * 0.45);
+    const colPalette = ['#a78bfa', '#c4b5fd', '#f472b6', '#f5b7d1', '#60a5fa'];
+    const colColors = Array.from(
+      { length: colCount },
+      (_, i) => colPalette[i % colPalette.length]
+    );
+
+    const particleCount = width < 640 ? 950 : 1650;
+    const particleColors = ['#f8fafc', '#f5b7d1', '#f472b6', '#ddd6fe', '#c4b5fd'];
+    const particles: MorphParticle[] = Array.from({ length: particleCount }, () => ({
+      x: width * 0.5 + (Math.random() - 0.5) * width * 0.85,
+      y: height * 0.5 + (Math.random() - 0.5) * height * 0.75,
+      tx: width * 0.5,
+      ty: height * 0.5,
+      vx: 0,
+      vy: 0,
+      size: width < 640 ? 1.8 + Math.random() * 1.4 : 2.1 + Math.random() * 1.7,
+      color: particleColors[Math.floor(Math.random() * particleColors.length)],
+      alpha: 0,
+    }));
+
+    const assignTargets = (targets: TargetPoint[], scatterMode = false) => {
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        if (scatterMode || targets.length === 0) {
+          const angle = Math.random() * Math.PI * 2;
+          const dist = Math.max(width, height) * (0.45 + Math.random() * 0.45);
+          p.tx = width / 2 + Math.cos(angle) * dist;
+          p.ty = height / 2 + Math.sin(angle) * dist;
+          continue;
+        }
+        const target = targets[i % targets.length];
+        p.tx = target.x + (Math.random() - 0.5) * 1.8;
+        p.ty = target.y + (Math.random() - 0.5) * 1.8;
+      }
+    };
+
+    let activeStepIdx = -1;
+    let rainFade = 1;
+    let isHeartStep = false;
+    let isDissolving = false;
+    let rafId = 0;
+    let frameTick = 0;
+
+    const totalDurationSec = audioCfg
+      ? audioCfg.endTimeSec - audioCfg.startTimeSec
+      : 11.6;
+
+    const render = (now: number) => {
+      frameTick += 1;
+
+      // Read current elapsed seconds directly from the playing countdown audio!
+      let elapsedSec = -1;
+      const audioEl = audioRef.current;
+
+      if (startedRef.current) {
+        if (audioEl && audioCfg && !audioEl.paused) {
+          const mediaTime = audioEl.currentTime;
+          elapsedSec = Math.max(0, mediaTime - audioCfg.startTimeSec);
+
+          // Smooth volume fade-out before the TikTok chime at 13s
+          if (mediaTime >= audioCfg.fadeStartSec) {
+            const fadeSpan = Math.max(0.1, audioCfg.endTimeSec - audioCfg.fadeStartSec);
+            const fadeProgress = Math.min(1, (mediaTime - audioCfg.fadeStartSec) / fadeSpan);
+            audioEl.volume = Math.max(0, 1 - fadeProgress);
+          }
+
+          if (mediaTime >= audioCfg.endTimeSec) {
+            finishIntro();
+            return;
+          }
+        } else if (fallbackStartTimeRef.current !== null) {
+          elapsedSec = (now - fallbackStartTimeRef.current) / 1000;
+          if (elapsedSec >= totalDurationSec) {
+            finishIntro();
+            return;
+          }
+        } else if (audioEl?.ended) {
+          finishIntro();
+          return;
+        }
+      }
+
+      // Advance cue sheet synchronously with the countdown audio clock
+      if (elapsedSec >= 0) {
+        let targetIdx = 0;
+        for (let i = COUNTDOWN_CUE_SHEET.length - 1; i >= 0; i--) {
+          if (elapsedSec >= COUNTDOWN_CUE_SHEET[i].atSec) {
+            targetIdx = i;
+            break;
+          }
+        }
+
+        if (targetIdx !== activeStepIdx) {
+          activeStepIdx = targetIdx;
+          const cue = COUNTDOWN_CUE_SHEET[targetIdx];
+          setCurrentLabel(cue.label || 'Opening celebration');
+          isHeartStep = cue.kind === 'heart';
+          isDissolving = cue.kind === 'dissolve';
+
+          if (cue.kind === 'dissolve') {
+            assignTargets([], true);
+          } else {
+            const pts = sampleShapePoints(cue.kind, cue.label, width, height);
+            assignTargets(pts, false);
+          }
+        }
+      }
+
+      ctx.fillStyle = isDissolving ? 'rgba(4, 7, 21, 0.24)' : 'rgba(4, 7, 21, 0.16)';
+      ctx.fillRect(0, 0, width, height);
+
+      if (isDissolving) {
+        rainFade = Math.max(0, rainFade - 0.028);
+      }
+
+      // 1. Always-flowing midnight Matrix rain
+      if (rainFade > 0.02 && frameTick % 2 === 0) {
+        ctx.font = `600 ${fontSize}px "JetBrains Mono", monospace`;
+        for (let i = 0; i < colCount; i++) {
+          const ch = rainChars[Math.floor(Math.random() * rainChars.length)];
+          const x = i * fontSize;
+          const y = drops[i] * fontSize;
+
+          if (y > -fontSize && y < height + fontSize) {
+            ctx.globalAlpha = 0.56 * rainFade;
+            ctx.fillStyle = colColors[i];
+            ctx.fillText(ch, x, y);
+          }
+
+          drops[i] += dropSpeeds[i];
+          if (y > height && Math.random() > 0.965) {
+            drops[i] = -Math.random() * 14;
+          }
+        }
+      }
+
+      // 2. Audio-locked spring-morphing particles
+      if (activeStepIdx >= 0) {
+        const pulse = isHeartStep ? 1 + Math.sin(now * 0.008) * 0.045 : 1;
+        const cx = width / 2;
+        const cy = height / 2;
+
+        for (const p of particles) {
+          const goalX = isHeartStep ? cx + (p.tx - cx) * pulse : p.tx;
+          const goalY = isHeartStep ? cy + (p.ty - cy) * pulse : p.ty;
+
+          const spring = isDissolving ? 0.045 : 0.16;
+          const friction = isDissolving ? 0.92 : 0.74;
+          p.vx = (p.vx + (goalX - p.x) * spring) * friction;
+          p.vy = (p.vy + (goalY - p.y) * spring) * friction;
+          p.x += p.vx;
+          p.y += p.vy;
+
+          p.alpha = isDissolving
+            ? Math.max(0, p.alpha - 0.028)
+            : Math.min(0.98, p.alpha + 0.12);
+
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = isHeartStep ? '#f5b7d1' : p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.globalAlpha = 1;
+      rafId = window.requestAnimationFrame(render);
+    };
+
+    ctx.fillStyle = '#040715';
+    ctx.fillRect(0, 0, width, height);
+    rafId = window.requestAnimationFrame(render);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', resize);
+    };
+  }, [audioCfg, finishIntro]);
+
+  return (
+    <motion.section
+      className={styles.stage}
+      initial={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+      aria-label="Birthday Particle Countdown"
+    >
+      <span className={styles.srStageText} aria-live="polite">
+        {currentLabel}
+      </span>
+
+      {/* Hidden managed audio element playing the exact 3-2-1 countdown & song drop */}
+      {audioCfg && (
+        <audio
+          ref={audioRef}
+          src={audioCfg.src}
+          preload="auto"
+          playsInline
+        />
+      )}
+
+      <canvas ref={canvasRef} className={styles.canvas} />
+
+      {/* Shown only if browser blocks unmuted autoplay on initial load so she NEVER misses the 3-2-1 sound */}
+      {needsTapForSound && (
+        <div
+          className={styles.tapSoundOverlay}
+          onClick={() => void beginSequence(true)}
+          role="button"
+          tabIndex={0}
+          aria-label="Tap anywhere to start countdown with sound"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              void beginSequence(true);
+            }
+          }}
+        >
+          <span className={styles.tapSoundBtn}>
+            <Volume2 size={18} aria-hidden="true" />
+            <span>Tap anywhere to start the countdown</span>
+          </span>
+          <span className={styles.tapSoundSub}>
+            Sound on for {EXPERIENCE_CONTENT.recipient.fullName} ✨
+          </span>
+        </div>
+      )}
+
+      {showSkip && !needsTapForSound && (
+        <button type="button" className={styles.skipBtn} onClick={finishIntro}>
+          Skip intro →
+        </button>
+      )}
+    </motion.section>
+  );
+}

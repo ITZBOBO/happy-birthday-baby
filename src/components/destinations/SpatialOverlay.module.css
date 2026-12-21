@@ -1,0 +1,153 @@
+.spatialRoot {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-destination);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(4.3rem, 7.6vh, 5.1rem) clamp(0.85rem, 3vw, 1.85rem) clamp(0.95rem, 2.6vh, 1.5rem);
+}
+
+.topBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.backBtn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  padding: 0.52rem 1.05rem;
+  border-radius: var(--radius-pill);
+  background: rgba(7, 13, 34, 0.74);
+  border: 1px solid rgba(196, 181, 253, 0.3);
+  backdrop-filter: blur(14px);
+  color: var(--color-starlight);
+  font-size: 0.84rem;
+  transition:
+    transform var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease;
+}
+
+.backBtn:hover {
+  transform: translateX(-2px);
+  border-color: rgba(248, 250, 252, 0.6);
+  box-shadow: 0 0 22px rgba(196, 181, 253, 0.3);
+}
+
+.titleBadge {
+  pointer-events: auto;
+  padding: 0.55rem 1.25rem;
+  border-radius: var(--radius-pill);
+  background: rgba(7, 13, 34, 0.68);
+  border: 1px solid rgba(196, 181, 253, 0.24);
+  backdrop-filter: blur(14px);
+  text-align: center;
+  max-width: min(560px, 100%);
+}
+
+.eyebrow {
+  display: block;
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-lavender);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.05rem + 0.75vw, 1.75rem);
+  font-weight: 500;
+  color: var(--color-starlight);
+  line-height: 1.15;
+}
+
+.subtitle {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  margin-top: 0.15rem;
+}
+
+.bottomDock {
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.interactiveStrip {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: rgba(7, 13, 34, 0.74);
+  border: 1px solid rgba(196, 181, 253, 0.24);
+  backdrop-filter: blur(16px);
+  max-width: 100%;
+}
+
+.pillAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.44rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: rgba(20, 34, 78, 0.72);
+  border: 1px solid rgba(196, 181, 253, 0.24);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  white-space: nowrap;
+  transition: all var(--duration-fast) ease;
+}
+
+.pillAction:hover {
+  color: var(--color-starlight);
+  border-color: rgba(248, 250, 252, 0.55);
+  background: rgba(34, 56, 122, 0.86);
+}
+
+.pillActionActive {
+  color: var(--color-starlight);
+  border-color: rgba(245, 183, 209, 0.65);
+  background: linear-gradient(135deg, rgba(30, 58, 138, 0.9), rgba(109, 64, 178, 0.85));
+  box-shadow: 0 0 20px rgba(245, 183, 209, 0.26);
+}
+
+.floatingCard {
+  pointer-events: auto;
+  width: min(620px, 100%);
+  max-height: min(46dvh, 420px);
+  overflow-y: auto;
+  padding: clamp(1rem, 2.8vw, 1.45rem);
+  border-radius: var(--radius-lg);
+  background: rgba(8, 15, 38, 0.84);
+  border: 1px solid rgba(221, 214, 254, 0.34);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-modal), var(--glow-lavender);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.hintCue {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  background: rgba(7, 13, 34, 0.62);
+  padding: 0.28rem 0.82rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(196, 181, 253, 0.16);
+}

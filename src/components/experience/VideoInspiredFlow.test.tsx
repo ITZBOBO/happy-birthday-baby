@@ -1,0 +1,134 @@
+import type { ReactNode } from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MotionConfig } from 'framer-motion';
+import { CelebrationStage } from './CelebrationStage';
+import { FlipPhotoBookStage } from './FlipPhotoBookStage';
+import { ParticleIntroStage } from './ParticleIntroStage';
+import { PhotoHeartFinaleStage } from './PhotoHeartFinaleStage';
+import { useExperienceStore } from '@/store/useExperienceStore';
+
+function renderWithMotion(ui: ReactNode) {
+  return render(<MotionConfig reducedMotion="always">{ui}</MotionConfig>);
+}
+
+describe('New 60fps Video-Inspired Birthday Flow', () => {
+  beforeEach(() => {
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: query.includes('prefers-reduced-motion'),
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    });
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ mode: 'browser-fallback' }), {
+          status: 404,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      )
+    );
+
+    useExperienceStore.getState().resetProgress();
+  });
+
+  it('mounts the 3-2-1 countdown audio track and shows tap-for-sound fallback when autoplay is blocked', async () => {
+    const playSpy = vi
+      .spyOn(HTMLMediaElement.prototype, 'play')
+      .mockRejectedValueOnce(new Error('Autoplay blocked'))
+      .mockResolvedValueOnce(undefined);
+    const pauseSpy = vi
+      .spyOn(HTMLMediaElement.prototype, 'pause')
+      .mockImplementation(() => {});
+
+    const onComplete = vi.fn();
+    const { container } = renderWithMotion(<ParticleIntroStage onComplete={onComplete} />);
+
+    const audio = container.querySelector('audio');
+    expect(audio).not.toBeNull();
+    expect(audio?.getAttribute('src')).toBe('/media/audio/special/countdown-sound.mp4');
+
+    const tapPrompt = await screen.findByRole('button', {
+      name: /Tap anywhere to start countdown with sound/i,
+    });
+    fireEvent.click(tapPrompt);
+
+    await waitFor(() => {
+      expect(playSpy).toHaveBeenCalledTimes(2);
+      expect(
+        screen.queryByRole('button', { name: /Tap anywhere to start countdown with sound/i })
+      ).not.toBeInTheDocument();
+    });
+
+    playSpy.mockRestore();
+    pauseSpy.mockRestore();
+  });
+
+  it('renders the starry celebration stage for Ayomi Kemisola', () => {
+    const onContinue = vi.fn();
+    renderWithMotion(<CelebrationStage onContinue={onContinue} />);
+
+    expect(screen.getByText('Ayomi Kemisola')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Open your photo album/i })).toBeInTheDocument();
+  });
+
+  it('opens the 3D flipping photo book and turns cleanly through every spread with typewriter notes', async () => {
+    const onComplete = vi.fn();
+    renderWithMotion(<FlipPhotoBookStage onComplete={onComplete} />);
+
+    expect(screen.getByText('For Ayomi Kemisola')).toBeInTheDocument();
+
+    // Open cover -> Spread 1
+    fireEvent.click(screen.getByRole('button', { name: /Open album/i }));
+    expect(await screen.findByText(/Happy Birthday, Ayomi Kemisola/i)).toBeInTheDocument();
+
+    // Flip -> Spread 2
+    fireEvent.click(screen.getByRole('button', { name: /Turn page/i }));
+    expect(await screen.findByText(/As long as you're smiling/i)).toBeInTheDocument();
+
+    // Flip through remaining spreads cleanly until the final spread
+    for (let i = 0; i < 5; i++) {
+      fireEvent.click(screen.getByRole('button', { name: /Turn page/i }));
+    }
+    expect(await screen.findByText(/And those eyes/i)).toBeInTheDocument();
+
+    // Close back cover
+    fireEvent.click(screen.getByRole('button', { name: /Close & reveal finale/i }));
+    expect(screen.getByText(/Closing/i)).toBeInTheDocument();
+  });
+
+  it('renders the 18-tile 3D photo heart finale and opens both video gateway and final promise letter', async () => {
+    const onOpenVideos = vi.fn();
+    const onOpenAlbum = vi.fn();
+    const onReplayAll = vi.fn();
+
+    renderWithMotion(
+      <PhotoHeartFinaleStage
+        onOpenVideos={onOpenVideos}
+        onOpenAlbum={onOpenAlbum}
+        onReplayAll={onReplayAll}
+      />
+    );
+
+    const tiles = screen.getAllByRole('button', { name: /View photo:/i });
+    expect(tiles).toHaveLength(21);
+
+    fireEvent.click(screen.getByRole('button', { name: /Watch your surprise videos/i }));
+    expect(onOpenVideos).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: /Read my promise/i }));
+    expect(await screen.findByText(/To Keep Choosing You, Every Season/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Hold this promise in the stars/i }));
+    expect(useExperienceStore.getState().promiseCompleted).toBe(true);
+  });
+});

@@ -1,0 +1,57 @@
+.portal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-portal);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  pointer-events: all;
+  overflow: hidden;
+}
+
+.bloom {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(248, 250, 252, 0.72) 0%,
+    rgba(196, 181, 253, 0.48) 32%,
+    rgba(30, 58, 138, 0.3) 62%,
+    transparent 80%
+  );
+  filter: blur(18px);
+}
+
+.ring {
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  border: 1px solid rgba(221, 214, 254, 0.55);
+  box-shadow: 0 0 38px rgba(196, 181, 253, 0.42);
+}
+
+.caption {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 1.3rem + 1.8vw, 2.7rem);
+  font-style: italic;
+  color: var(--color-starlight);
+  text-shadow: 0 0 32px rgba(196, 181, 253, 0.55);
+}
+
+.subcaption {
+  position: relative;
+  z-index: 2;
+  margin-top: 0.5rem;
+  font-size: var(--text-xs);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--color-lavender-soft);
+}

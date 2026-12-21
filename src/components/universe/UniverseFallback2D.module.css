@@ -1,0 +1,150 @@
+.wrapper {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse 75% 55% at 50% 42%, rgba(37, 74, 178, 0.34), transparent 68%),
+    radial-gradient(ellipse 50% 45% at 20% 25%, rgba(124, 58, 237, 0.18), transparent 65%),
+    radial-gradient(ellipse 48% 42% at 82% 72%, rgba(245, 183, 209, 0.12), transparent 65%),
+    linear-gradient(180deg, #040714 0%, #070e27 52%, #040818 100%);
+}
+
+.zenith {
+  position: absolute;
+  top: clamp(4.6rem, 9vh, 6rem);
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  z-index: 4;
+  pointer-events: none;
+  width: min(92vw, 560px);
+}
+
+.zenithEyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--color-lavender);
+}
+
+.zenithName {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 1.4rem + 2.2vw, 3.1rem);
+  font-weight: 500;
+  font-style: italic;
+  line-height: 1.15;
+  margin-top: 0.15rem;
+}
+
+.mapCanvas {
+  position: relative;
+  width: min(980px, 94vw);
+  height: min(560px, 66dvh);
+  margin-top: 2.2rem;
+  z-index: 3;
+}
+
+.constellationSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.islandNode {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  text-align: center;
+  z-index: 5;
+  transition: transform var(--duration-base) var(--ease-celestial);
+}
+
+.islandNode:hover {
+  transform: translate(-50%, calc(-50% - 6px));
+}
+
+.orb {
+  position: relative;
+  width: clamp(66px, 9vw, 84px);
+  height: clamp(66px, 9vw, 84px);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(
+    circle at 35% 30%,
+    rgba(248, 250, 252, 0.26) 0%,
+    rgba(30, 58, 138, 0.78) 54%,
+    rgba(10, 18, 44, 0.92) 100%
+  );
+  border: 1px solid rgba(221, 214, 254, 0.45);
+  box-shadow:
+    0 12px 32px rgba(3, 6, 18, 0.65),
+    0 0 34px var(--island-accent, rgba(196, 181, 253, 0.35));
+  color: var(--color-starlight);
+  animation: gentleFloat 6.5s ease-in-out infinite;
+}
+
+.orb::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1px dashed rgba(221, 214, 254, 0.24);
+}
+
+.nodeLabel {
+  padding: 0.3rem 0.8rem;
+  border-radius: var(--radius-pill);
+  background: rgba(7, 13, 34, 0.76);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(10px);
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 0.85rem + 0.35vw, 1.12rem);
+  color: var(--color-starlight);
+  white-space: nowrap;
+}
+
+.nodeTagline {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  max-width: 18ch;
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .nodeTagline {
+    display: block;
+  }
+}
+
+.shyStar {
+  position: absolute;
+  top: 18%;
+  left: 34%;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-blush);
+  background: radial-gradient(circle, rgba(245, 183, 209, 0.35) 0%, transparent 72%);
+  animation: softPulse 3.2s ease-in-out infinite;
+  z-index: 6;
+}
+
+.shyStarFound {
+  color: var(--color-candle);
+  background: radial-gradient(circle, rgba(253, 230, 138, 0.34) 0%, transparent 72%);
+}

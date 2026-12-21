@@ -1,0 +1,58 @@
+.barWrap {
+  position: fixed;
+  top: clamp(4.1rem, 7.6vh, 4.9rem);
+  right: clamp(1rem, 3vw, 1.85rem);
+  z-index: var(--z-hud);
+  pointer-events: auto;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.45rem 0.78rem;
+  border-radius: var(--radius-pill);
+  background: rgba(9, 17, 42, 0.9);
+  border: 1px solid rgba(196, 181, 253, 0.34);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 12px 32px rgba(2, 5, 18, 0.65), var(--glow-lavender);
+  max-width: min(320px, calc(100vw - 2rem));
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-blush);
+  box-shadow: 0 0 10px var(--color-blush);
+  flex-shrink: 0;
+}
+
+.dotPlaying {
+  animation: softPulse 1.2s ease-in-out infinite;
+}
+
+.label {
+  font-size: 0.76rem;
+  color: var(--color-starlight);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-lavender-soft);
+  background: rgba(30, 58, 138, 0.52);
+  flex-shrink: 0;
+}
+
+.btn:hover {
+  color: var(--color-starlight);
+  background: rgba(56, 86, 178, 0.78);
+}

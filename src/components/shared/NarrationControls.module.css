@@ -1,0 +1,93 @@
+.bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.8rem 0.95rem;
+  border-radius: var(--radius-md);
+  background: rgba(8, 15, 38, 0.72);
+  border: 1px solid var(--border-subtle);
+}
+
+.modeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.modeBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.42rem 0.78rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  border: 1px solid rgba(196, 181, 253, 0.16);
+  background: rgba(16, 28, 66, 0.52);
+  transition:
+    color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
+}
+
+.modeBtn:hover {
+  color: var(--color-starlight);
+  border-color: rgba(196, 181, 253, 0.38);
+}
+
+.modeBtnActive {
+  color: var(--color-starlight);
+  border-color: rgba(221, 214, 254, 0.52);
+  background: linear-gradient(135deg, rgba(30, 58, 138, 0.85), rgba(88, 56, 168, 0.8));
+  box-shadow: 0 0 18px rgba(139, 92, 246, 0.28);
+}
+
+.playbackRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid rgba(196, 181, 253, 0.1);
+}
+
+.controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ctrlBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.38rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: rgba(30, 58, 138, 0.68);
+  border: 1px solid rgba(196, 181, 253, 0.32);
+  color: var(--color-starlight);
+  font-size: 0.76rem;
+}
+
+.ctrlBtn:hover {
+  background: rgba(45, 78, 172, 0.85);
+}
+
+.statusText {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.waveDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-blush);
+  box-shadow: 0 0 10px var(--color-blush);
+  animation: softPulse 1.3s ease-in-out infinite;
+}

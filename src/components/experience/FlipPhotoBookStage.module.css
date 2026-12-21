@@ -1,0 +1,340 @@
+.stage {
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1rem, 2.8vh, 1.75rem);
+  padding: clamp(3.8rem, 7vh, 4.8rem) clamp(0.85rem, 3vw, 2rem) clamp(2rem, 4vh, 3rem);
+  z-index: 15;
+}
+
+/* Top Typewriter Message Card (inspired by 00:19–00:27 of the reference video) */
+.noteBanner {
+  position: relative;
+  width: min(620px, 94vw);
+  min-height: 78px;
+  padding: 1rem 1.5rem;
+  border-radius: 18px;
+  background: rgba(248, 250, 252, 0.94);
+  color: #161d3a;
+  box-shadow:
+    0 18px 46px rgba(3, 6, 20, 0.55),
+    0 0 32px rgba(196, 181, 253, 0.28);
+  border: 1px solid rgba(221, 214, 254, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.bannerHearts {
+  position: absolute;
+  top: -10px;
+  right: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: #f472b6;
+  filter: drop-shadow(0 0 8px rgba(244, 114, 182, 0.55));
+}
+
+.typewriterText {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.18rem, 1rem + 0.75vw, 1.58rem);
+  font-weight: 500;
+  line-height: 1.4;
+  color: #161d3a;
+}
+
+.cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 3px;
+  vertical-align: -2px;
+  background: #8b5cf6;
+  animation: blinkCursor 0.85s steps(1) infinite;
+}
+
+@keyframes blinkCursor {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Tactile Real CSS 3D Perspective Book — Portrait-Proportioned Spread */
+.bookScene {
+  position: relative;
+  --book-height: clamp(340px, 55dvh, 500px);
+  height: var(--book-height);
+  width: min(94vw, calc(var(--book-height) * 1.24));
+  perspective: 1900px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bookTrack {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bookClosedFront {
+  transform: translateX(-25%);
+}
+
+.bookOpen {
+  transform: translateX(0%);
+}
+
+.bookClosedBack {
+  transform: translateX(25%) scale(0.95);
+}
+
+.sheet {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 0.92s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+}
+
+.sheetFlipped {
+  transform: rotateY(-180deg);
+}
+
+.pageFace {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 4px 16px 16px 4px;
+  overflow: hidden;
+  background: #f8fafc;
+  box-shadow:
+    0 18px 42px rgba(2, 5, 18, 0.58),
+    inset 10px 0 22px rgba(15, 23, 42, 0.1);
+}
+
+.pageBack {
+  transform: rotateY(180deg);
+  border-radius: 16px 4px 4px 16px;
+  box-shadow:
+    0 18px 42px rgba(2, 5, 18, 0.58),
+    inset -10px 0 22px rgba(15, 23, 42, 0.1);
+}
+
+/* Iconic Pearl Front Cover with Cute Hands Framing a Glowing Blush Heart */
+.coverFront {
+  width: 100%;
+  height: 100%;
+  padding: 1.5rem 1.2rem;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(245, 183, 209, 0.22), transparent 62%),
+    linear-gradient(165deg, #ffffff 0%, #f5f3ff 65%, #ede9fe 100%);
+  border: 1px solid rgba(196, 181, 253, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  color: #161d3a;
+}
+
+.coverTop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.coverEyebrow {
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #6d28d9;
+}
+
+.coverTitle {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 1rem + 1vw, 1.85rem);
+  font-weight: 600;
+  color: #161d3a;
+  line-height: 1.15;
+}
+
+.coverTapCue {
+  font-size: 0.78rem;
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  animation: softPulse 2.2s ease-in-out infinite;
+}
+
+.coverBack {
+  width: 100%;
+  height: 100%;
+  padding: 1.5rem;
+  background: linear-gradient(155deg, #0d1738 0%, #172554 55%, #1e1b4b 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  text-align: center;
+  color: var(--color-starlight);
+}
+
+/* Framed Photo Page Inside Book — Full-Height Portrait Fit */
+.photoPage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: clamp(5px, 0.9vw, 9px);
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+}
+
+.photoFrameInner {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #080f26;
+}
+
+.photoImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+}
+
+.pageCaptionOverlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 1.4rem 0.65rem 0.55rem;
+  background: linear-gradient(180deg, transparent 0%, rgba(5, 9, 24, 0.78) 65%, rgba(5, 9, 24, 0.9) 100%);
+  color: rgba(248, 250, 252, 0.95);
+  font-size: clamp(0.68rem, 0.64rem + 0.16vw, 0.78rem);
+  line-height: 1.32;
+  text-align: center;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+}
+
+.photoPlaceholder {
+  width: 100%;
+  height: 100%;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.5rem;
+  color: var(--color-starlight);
+}
+
+.hue-sapphire {
+  background: radial-gradient(circle at 35% 30%, rgba(59, 130, 246, 0.45), #0b1433 75%);
+}
+
+.hue-lavender {
+  background: radial-gradient(circle at 65% 30%, rgba(167, 139, 250, 0.42), #12153d 75%);
+}
+
+.hue-silver {
+  background: radial-gradient(circle at 50% 30%, rgba(226, 232, 240, 0.25), #0d1633 75%);
+}
+
+.hue-rose {
+  background: radial-gradient(circle at 60% 30%, rgba(245, 183, 209, 0.36), #1c133a 75%);
+}
+
+.placeholderQuote {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(0.95rem, 0.85rem + 0.4vw, 1.18rem);
+  color: #f8fafc;
+  line-height: 1.4;
+}
+
+.placeholderSub {
+  font-size: 0.68rem;
+  color: rgba(221, 214, 254, 0.7);
+}
+
+.pageCaption {
+  padding-top: 0.45rem;
+  font-size: clamp(0.7rem, 0.66rem + 0.18vw, 0.8rem);
+  color: #334155;
+  text-align: center;
+  line-height: 1.35;
+  min-height: 2.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Controls Below the Book */
+.controlsBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+}
+
+.navPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.56rem 1.15rem;
+  border-radius: var(--radius-pill);
+  background: rgba(12, 22, 54, 0.78);
+  border: 1px solid rgba(196, 181, 253, 0.32);
+  backdrop-filter: blur(12px);
+  color: var(--color-starlight);
+  font-size: 0.82rem;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.navPill:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: rgba(245, 183, 209, 0.55);
+  box-shadow: 0 0 22px rgba(196, 181, 253, 0.28);
+}
+
+.primaryPill {
+  background: linear-gradient(135deg, rgba(30, 58, 138, 0.92), rgba(109, 64, 178, 0.88));
+  border-color: rgba(245, 183, 209, 0.48);
+}
+
+.pageCounter {
+  font-family: var(--font-code);
+  font-size: 0.76rem;
+  color: var(--color-lavender);
+  padding: 0 0.45rem;
+}
+
+.narrationWrap {
+  width: min(540px, 94vw);
+}

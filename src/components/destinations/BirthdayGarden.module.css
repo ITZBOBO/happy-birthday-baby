@@ -1,0 +1,316 @@
+.gardenStage {
+  position: relative;
+  border-radius: var(--radius-xl);
+  padding: clamp(1.4rem, 4vw, 2.5rem);
+  background:
+    radial-gradient(circle at 50% 30%, rgba(253, 230, 138, 0.1), transparent 46%),
+    radial-gradient(circle at 22% 76%, rgba(196, 181, 253, 0.18), transparent 50%),
+    radial-gradient(circle at 82% 78%, rgba(245, 183, 209, 0.16), transparent 50%),
+    linear-gradient(180deg, rgba(10, 18, 46, 0.85) 0%, rgba(6, 12, 32, 0.94) 100%);
+  border: 1px solid rgba(196, 181, 253, 0.24);
+  box-shadow: var(--shadow-modal);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.butterflies {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.butterfly {
+  position: absolute;
+  font-size: 0.85rem;
+  color: var(--color-lavender-soft);
+  text-shadow: 0 0 12px rgba(245, 183, 209, 0.8);
+  animation: flutter 9s ease-in-out infinite;
+}
+
+@keyframes flutter {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(-6deg);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translate(18px, -22px) rotate(8deg);
+    opacity: 1;
+  }
+}
+
+.cakeArea {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  z-index: 2;
+  width: min(420px, 100%);
+}
+
+.cakeWrap {
+  position: relative;
+  width: min(300px, 78vw);
+  height: 250px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.candlesRow {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1.15rem;
+  margin-bottom: -6px;
+  z-index: 3;
+}
+
+.candleBtn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.35rem 0.25rem 0;
+  transition: transform 200ms ease;
+}
+
+.candleBtn:hover {
+  transform: translateY(-2px);
+}
+
+.flame {
+  width: 12px;
+  height: 20px;
+  border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(circle at 50% 70%, #fffbeb 0%, #fde68a 45%, #fb923c 100%);
+  box-shadow:
+    0 0 14px #fde68a,
+    0 0 30px rgba(251, 146, 60, 0.55);
+  margin-bottom: 3px;
+  animation: flicker 1.15s ease-in-out infinite alternate;
+}
+
+@keyframes flicker {
+  0% {
+    transform: scale(1) rotate(-2deg);
+    opacity: 0.92;
+  }
+  100% {
+    transform: scale(1.09, 0.96) rotate(3deg);
+    opacity: 1;
+  }
+}
+
+.smoke {
+  width: 6px;
+  height: 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(226, 232, 240, 0), rgba(226, 232, 240, 0.55));
+  margin-bottom: 5px;
+  animation: smokeRise 1.6s ease-out forwards;
+}
+
+@keyframes smokeRise {
+  0% {
+    opacity: 0.8;
+    transform: translateY(4px) scale(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-22px) scale(1.5);
+  }
+}
+
+.candleBody {
+  width: 11px;
+  height: 44px;
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(180deg, #f8fafc 0%, #ddd6fe 55%, #c4b5fd 100%);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.cakeTierTop {
+  width: 156px;
+  height: 54px;
+  border-radius: 16px 16px 8px 8px;
+  background: linear-gradient(180deg, #ede9fe 0%, #c4b5fd 35%, #4c3b99 100%);
+  border: 1px solid rgba(248, 250, 252, 0.35);
+  box-shadow: inset 0 6px 14px rgba(255, 255, 255, 0.35);
+  position: relative;
+  z-index: 2;
+}
+
+.cakeTierBottom {
+  width: 220px;
+  height: 68px;
+  margin-top: -6px;
+  border-radius: 18px 18px 14px 14px;
+  background: linear-gradient(180deg, #c7d2fe 0%, #4338ca 34%, #1e2959 100%);
+  border: 1px solid rgba(196, 181, 253, 0.35);
+  box-shadow:
+    0 18px 40px rgba(3, 6, 18, 0.72),
+    0 0 38px rgba(196, 181, 253, 0.24);
+}
+
+.cakePlate {
+  width: 262px;
+  height: 14px;
+  margin-top: -3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.3), #e2e8f0, rgba(148, 163, 184, 0.3));
+  box-shadow: 0 8px 26px rgba(196, 181, 253, 0.28);
+}
+
+.stardustBurst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.sparkParticle {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-candle);
+  box-shadow: 0 0 12px var(--color-blush);
+}
+
+.wishPrompt {
+  text-align: center;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--text-secondary);
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.blowBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.82rem 1.7rem;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, rgba(30, 58, 138, 0.94), rgba(109, 64, 178, 0.9));
+  border: 1px solid rgba(245, 183, 209, 0.45);
+  color: var(--color-starlight);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  box-shadow: 0 0 30px rgba(245, 183, 209, 0.26);
+  transition: transform var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+}
+
+.blowBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 42px rgba(245, 183, 209, 0.42);
+}
+
+.relightBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.62rem 1.25rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: rgba(12, 22, 54, 0.65);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+.relightBtn:hover {
+  color: var(--color-starlight);
+  border-color: var(--border-glow);
+}
+
+.wishCard {
+  width: min(640px, 100%);
+  padding: 1.5rem;
+  border-radius: var(--radius-lg);
+  background: rgba(10, 18, 46, 0.82);
+  border: 1px solid rgba(245, 183, 209, 0.36);
+  box-shadow: var(--glow-blush);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  z-index: 2;
+}
+
+.wishTitle {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 1.3rem + 1vw, 2.3rem);
+  color: var(--color-starlight);
+}
+
+.wishMessage {
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+  line-height: 1.75;
+}
+
+/* Glowing garden blooms & Secret Midnight Moonflower */
+.floraRow {
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(196, 181, 253, 0.12);
+  z-index: 2;
+}
+
+.flowerCluster {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.moonflowerBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.48rem 0.95rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(196, 181, 253, 0.25);
+  background: rgba(18, 32, 74, 0.52);
+  color: var(--color-lavender-soft);
+  font-size: 0.78rem;
+  transition:
+    transform var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease,
+    border-color var(--duration-fast) ease;
+}
+
+.moonflowerBtn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(245, 183, 209, 0.55);
+  box-shadow: 0 0 22px rgba(245, 183, 209, 0.3);
+}
+
+.moonflowerSecretCard {
+  width: min(560px, 100%);
+  padding: 1.1rem 1.35rem;
+  border-radius: var(--radius-md);
+  background: rgba(20, 26, 66, 0.85);
+  border: 1px solid rgba(245, 183, 209, 0.35);
+  text-align: center;
+  z-index: 2;
+}

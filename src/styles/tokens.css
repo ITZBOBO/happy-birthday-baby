@@ -1,0 +1,85 @@
+/* ============================================================================
+ * A WORLD MADE FOR YOU — DESIGN SYSTEM TOKENS
+ * Palette: Midnight Blue · Deep Navy · Royal Blue · Soft Lavender · Silver
+ * Accents: Starlight White & Subtle Rose Blush
+ * ============================================================================ */
+
+:root {
+  /* Core Midnight Celestial Palette */
+  --color-void: #040714;
+  --color-midnight: #070d22;
+  --color-deep-navy: #0c1535;
+  --color-navy-elevated: #12204a;
+  --color-royal: #1e3a8a;
+  --color-royal-bright: #3358bf;
+  --color-indigo: #312e81;
+  --color-lavender: #c4b5fd;
+  --color-lavender-soft: #ddd6fe;
+  --color-silver: #e2e8f0;
+  --color-silver-muted: #94a3b8;
+  --color-starlight: #f8fafc;
+  --color-blush: #f5b7d1;
+  --color-candle: #fde68a;
+
+  /* Surfaces & Glassmorphism */
+  --surface-glass: rgba(10, 18, 44, 0.68);
+  --surface-glass-strong: rgba(8, 14, 36, 0.86);
+  --surface-glass-soft: rgba(18, 32, 74, 0.42);
+  --surface-card: rgba(12, 22, 54, 0.76);
+  --border-subtle: rgba(196, 181, 253, 0.16);
+  --border-glow: rgba(196, 181, 253, 0.34);
+  --border-silver: rgba(226, 232, 240, 0.22);
+
+  /* Text Hierarchy */
+  --text-primary: #f8fafc;
+  --text-secondary: rgba(226, 232, 240, 0.82);
+  --text-muted: rgba(196, 206, 228, 0.64);
+  --text-accent: #ddd6fe;
+  --text-blush: #f5c6db;
+
+  /* Luminous Shadows & Glows */
+  --glow-blue: 0 0 42px rgba(48, 92, 214, 0.34), 0 0 90px rgba(30, 58, 138, 0.22);
+  --glow-lavender: 0 0 28px rgba(196, 181, 253, 0.28);
+  --glow-starlight: 0 0 18px rgba(248, 250, 252, 0.35);
+  --glow-blush: 0 0 26px rgba(245, 183, 209, 0.28);
+  --shadow-modal: 0 28px 80px rgba(2, 5, 16, 0.75);
+
+  /* Typography */
+  --font-display: var(--font-cormorant), Georgia, 'Times New Roman', serif;
+  --font-body: var(--font-jakarta), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-code: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+
+  /* Fluid Type Scale */
+  --text-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.82rem);
+  --text-sm: clamp(0.86rem, 0.83rem + 0.18vw, 0.94rem);
+  --text-base: clamp(0.96rem, 0.92rem + 0.2vw, 1.05rem);
+  --text-lg: clamp(1.12rem, 1.05rem + 0.35vw, 1.28rem);
+  --text-xl: clamp(1.38rem, 1.2rem + 0.8vw, 1.85rem);
+  --text-2xl: clamp(1.9rem, 1.45rem + 1.8vw, 2.9rem);
+  --text-hero: clamp(2.65rem, 1.85rem + 3.6vw, 4.9rem);
+
+  /* Radii */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 9999px;
+
+  /* Motion */
+  --ease-celestial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-gentle: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 220ms;
+  --duration-base: 420ms;
+  --duration-slow: 850ms;
+
+  /* Layering */
+  --z-backdrop: 0;
+  --z-universe: 10;
+  --z-stage: 20;
+  --z-hud: 35;
+  --z-destination: 45;
+  --z-companion: 55;
+  --z-modal: 65;
+  --z-toast: 75;
+  --z-portal: 90;
+}

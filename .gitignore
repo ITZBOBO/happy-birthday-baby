@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js build outputs
+.next/
+out/
+build/
+
+# Local environment secrets (never commit API keys)
+.env
+.env.local
+.env.*.local
+
+# Testing & logs
+coverage/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+next-env.d.ts
+
+# Raw local reference exports in workspace root
+WhatsApp Video*.mp4

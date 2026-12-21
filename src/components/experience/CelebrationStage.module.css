@@ -1,0 +1,126 @@
+.stage {
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+  z-index: 15;
+  text-align: center;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  max-width: 460px;
+}
+
+.candlesHeading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.candleRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.32rem;
+}
+
+.letterCandle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.miniFlame {
+  width: 7px;
+  height: 11px;
+  border-radius: 50% 50% 45% 45%;
+  background: radial-gradient(circle at 50% 70%, #fffbeb 0%, #fde68a 52%, #fb923c 100%);
+  box-shadow: 0 0 10px rgba(253, 230, 138, 0.9);
+  animation: candleFlicker 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes candleFlicker {
+  0% {
+    transform: scale(1) rotate(-3deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.12, 0.94) rotate(4deg);
+    opacity: 1;
+  }
+}
+
+.candleLetter {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.15rem + 1.5vw, 2.35rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--color-starlight);
+  text-shadow:
+    0 0 18px rgba(196, 181, 253, 0.6),
+    0 0 32px rgba(245, 183, 209, 0.35);
+}
+
+.characterWrap {
+  position: relative;
+  width: 170px;
+  height: 170px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: cuteBounce 2.2s ease-in-out infinite;
+}
+
+@keyframes cuteBounce {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-9px) rotate(2deg);
+  }
+}
+
+.forName {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.45rem, 1.15rem + 1vw, 2.05rem);
+  color: var(--color-lavender-soft);
+}
+
+.heartBtn {
+  margin-top: 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.78rem 1.7rem;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, rgba(30, 58, 138, 0.92), rgba(109, 64, 178, 0.88));
+  border: 1px solid rgba(245, 183, 209, 0.5);
+  color: var(--color-starlight);
+  font-size: 0.92rem;
+  font-weight: 500;
+  box-shadow: 0 0 28px rgba(245, 183, 209, 0.3);
+  transition: transform 200ms var(--ease-celestial), box-shadow 200ms ease;
+}
+
+.heartBtn:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 0 40px rgba(245, 183, 209, 0.48);
+}
+
+.hint {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
