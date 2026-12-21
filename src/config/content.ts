@@ -31,8 +31,8 @@ export const EXPERIENCE_CONTENT: ExperienceContentConfig = {
   // ACT 1: PARTICLE MATRIX RAIN & COUNTDOWN MORPH
   // --------------------------------------------------------------------------
   particleIntro: {
-    sequence: ['3', '2', '1', 'HAPPY', 'BIRTHDAY', 'TO', 'AYOMI', 'KEMISOLA'],
-    rainText: 'HAPPYBIRTHDAYAYOMIKEMISOLA♥✨',
+    sequence: ['3', '2', '1', 'HAPPY', 'BIRTHDAY', 'TO', 'AYOMIDE ❤️', 'KEMISOLA'],
+    rainText: 'HAPPYBIRTHDAYAYOMIDEKEMISOLA♥✨',
     countdownAudio: {
       src: '/media/audio/special/countdown-sound.mp4',
       startTimeSec: 0.9,
@@ -846,7 +846,7 @@ export const EXPERIENCE_CONTENT: ExperienceContentConfig = {
     },
     knowledgeFacts: [
       'This interactive birthday website is titled "A World Made For You" and was crafted by Bobo specifically for Ayomi Kemisola in a midnight-blue, soft-lavender, silver, and glowing blush-pink aesthetic.',
-      'Act 1 (Midnight Countdown): Opens immediately with falling lavender-and-pink Matrix letter rain and morphing starlight particles locked to a real "3, 2, 1!" countdown and song drop that spells "3 → 2 → 1 → HAPPY → BIRTHDAY → TO → AYOMI → KEMISOLA → ♥". It can be replayed anytime using the "Replay 3-2-1" button below the Photo Heart.',
+      'Act 1 (Midnight Countdown): Opens immediately with falling lavender-and-pink Matrix letter rain and morphing starlight particles locked to a real "3, 2, 1!" countdown and song drop that spells "3 → 2 → 1 → HAPPY → BIRTHDAY → TO → AYOMIDE ❤️ → KEMISOLA → ♥". It can be replayed anytime using the "Replay 3-2-1" button below the Photo Heart.',
       'Act 2 (Starry Night Celebration): Features glowing flickering candlelit "HAPPY BIRTHDAY" lettering for Ayomi Kemisola, drifting stars and floating blush hearts, and an animated ukulele-strumming kitten serenading her beneath the night sky, leading into the photo album.',
       'Act 3 (3D Flipping Photo Album): An interactive 3D perspective keepsake book titled "For Ayomi Kemisola" with a pearl cover showing two hands cradling a glowing heart. Inside are 7 full spreads featuring 13 portraits of Ayomi, each paired with a live typewriter love-note banner above the book, poetic captions on every photo, and a "Listen" toggle offering Read, AI Voice, or Bobo’s recorded voice narration.',
       'Act 4 (Her Midnight Playlist): Right after closing the photo album (and reachable anytime from the finale), a glowing midnight vinyl listening lounge showcases Ayomi’s real YouTube Music Top 5 songs: #1 REVIVAL by Anendlessocean (25 minutes), #2 Prayer No Dey Kill by Akinwande Philip Okikijesu, #3 Reckless Lover by Paul Tomisin, #4 Rahama (Live) by kaestrings, and #5 Judah (Live) by Dunsin Oyekan. Each track spins on a celestial vinyl disc, plays via an embedded official YouTube player right inside the card (pausing background music automatically), and links directly to YouTube Music.',

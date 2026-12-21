@@ -21,32 +21,34 @@ interface MorphParticle {
   size: number;
   color: string;
   alpha: number;
+  heartAccent: boolean;
 }
 
 interface TargetPoint {
   x: number;
   y: number;
+  heartAccent?: boolean;
 }
 
 interface CueStep {
   /** Seconds elapsed from startTimeSec (synced directly to the 3-2-1 soundtrack!) */
   atSec: number;
-  kind: 'text' | 'heart' | 'dissolve';
+  kind: 'text' | 'text-heart' | 'heart' | 'dissolve';
   label: string;
 }
 
 /**
  * Exact beat-locked cue sheet matching `countdown-sound.mp4` (starting at 0.90s):
- *   0.00s -> "3"        (audio 0.90s: crowd shouts "THREE!")
- *   1.00s -> "2"        (audio 1.90s: crowd shouts "TWO!")
- *   2.00s -> "1"        (audio 2.90s: crowd shouts "ONE!")
- *   3.05s -> "HAPPY"    (audio 3.95s: midnight 00:00:00 song drop "Thank you for the...")
- *   4.20s -> "BIRTHDAY" (audio 5.10s: "...happiest...")
- *   5.30s -> "TO"       (audio 6.20s: "...year...")
- *   6.20s -> "AYOMI"    (audio 7.10s: "...of my...")
- *   7.55s -> "KEMISOLA" (audio 8.45s: "...life...")
- *   9.05s -> "♥"        (audio 9.95s: glowing pulsing heart through final guitar sustain)
- *  10.85s -> dissolve   (audio 11.75s..12.45s: fades gently before TikTok chime)
+ *   0.00s -> "3"          (audio 0.90s: crowd shouts "THREE!")
+ *   1.00s -> "2"          (audio 1.90s: crowd shouts "TWO!")
+ *   2.00s -> "1"          (audio 2.90s: crowd shouts "ONE!")
+ *   3.05s -> "HAPPY"      (audio 3.95s: midnight 00:00:00 song drop "Thank you for the...")
+ *   4.20s -> "BIRTHDAY"   (audio 5.10s: "...happiest...")
+ *   5.30s -> "TO"         (audio 6.20s: "...year...")
+ *   6.20s -> "AYOMIDE ❤️" (audio 7.10s: "...of my...")
+ *   7.55s -> "KEMISOLA"   (audio 8.45s: "...life...")
+ *   9.05s -> "♥"          (audio 9.95s: glowing pulsing heart through final guitar sustain)
+ *  10.85s -> dissolve     (audio 11.75s..12.45s: fades gently before TikTok chime)
  */
 const COUNTDOWN_CUE_SHEET: CueStep[] = [
   { atSec: 0.0, kind: 'text', label: '3' },
@@ -55,14 +57,33 @@ const COUNTDOWN_CUE_SHEET: CueStep[] = [
   { atSec: 3.05, kind: 'text', label: 'HAPPY' },
   { atSec: 4.2, kind: 'text', label: 'BIRTHDAY' },
   { atSec: 5.3, kind: 'text', label: 'TO' },
-  { atSec: 6.2, kind: 'text', label: 'AYOMI' },
+  { atSec: 6.2, kind: 'text-heart', label: 'AYOMIDE ❤️' },
   { atSec: 7.55, kind: 'text', label: 'KEMISOLA' },
   { atSec: 9.05, kind: 'heart', label: '♥' },
   { atSec: 10.85, kind: 'dissolve', label: '' },
 ];
 
+function drawHeartPath(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  scale: number
+) {
+  ctx.beginPath();
+  for (let i = 0; i <= 120; i++) {
+    const t = (i / 120) * Math.PI * 2;
+    const hx = 16 * Math.pow(Math.sin(t), 3);
+    const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+    const px = cx + hx * scale;
+    const py = cy + hy * scale;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+}
+
 function sampleShapePoints(
-  kind: 'text' | 'heart',
+  kind: 'text' | 'text-heart' | 'heart',
   text: string,
   width: number,
   height: number
@@ -86,21 +107,39 @@ function sampleShapePoints(
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(text, width / 2, height / 2);
+  } else if (kind === 'text-heart') {
+    const cleanWord = text.replace(/[^\p{L}\p{N}\s]/gu, '').trim();
+    const baseSize = Math.min(
+      (width * 0.72) / Math.max((cleanWord.length + 1.4) * 0.62, 1),
+      height * 0.22,
+      138
+    );
+
+    ctx.font = `700 ${Math.floor(baseSize)}px "Plus Jakarta Sans", system-ui, sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+
+    const textWidth = ctx.measureText(cleanWord).width;
+    const heartScale = baseSize * 0.026;
+    const heartWidth = heartScale * 32;
+    const gap = baseSize * 0.26;
+    const totalWidth = textWidth + gap + heartWidth;
+    const startX = (width - totalWidth) / 2;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(cleanWord, startX, height / 2);
+
+    // Draw crisp vector love heart in crimson marker color so particles glow rose-red
+    const heartCx = startX + textWidth + gap + heartWidth / 2;
+    const heartCy = height / 2 + heartScale * 1.1;
+    ctx.fillStyle = '#ff2255';
+    drawHeartPath(ctx, heartCx, heartCy, heartScale);
+    ctx.fill();
   } else {
     const scale = Math.min(width, height) * 0.015;
     const cx = width / 2;
     const cy = height / 2 + scale * 1.4;
-    ctx.beginPath();
-    for (let i = 0; i <= 120; i++) {
-      const t = (i / 120) * Math.PI * 2;
-      const hx = 16 * Math.pow(Math.sin(t), 3);
-      const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
-      const px = cx + hx * scale;
-      const py = cy + hy * scale;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.closePath();
+    drawHeartPath(ctx, cx, cy, scale);
     ctx.fill();
   }
 
@@ -110,9 +149,11 @@ function sampleShapePoints(
 
   for (let y = 0; y < height; y += step) {
     for (let x = 0; x < width; x += step) {
-      const alpha = data[(y * width + x) * 4 + 3];
+      const idx = (y * width + x) * 4;
+      const alpha = data[idx + 3];
       if (alpha > 140) {
-        points.push({ x, y });
+        const isHeartPixel = kind === 'text-heart' && data[idx] > 200 && data[idx + 1] < 120;
+        points.push({ x, y, heartAccent: isHeartPixel });
       }
     }
   }
@@ -302,6 +343,7 @@ export function ParticleIntroStage({ onComplete }: ParticleIntroStageProps) {
       size: width < 640 ? 1.8 + Math.random() * 1.4 : 2.1 + Math.random() * 1.7,
       color: particleColors[Math.floor(Math.random() * particleColors.length)],
       alpha: 0,
+      heartAccent: false,
     }));
 
     const assignTargets = (targets: TargetPoint[], scatterMode = false) => {
@@ -312,11 +354,13 @@ export function ParticleIntroStage({ onComplete }: ParticleIntroStageProps) {
           const dist = Math.max(width, height) * (0.45 + Math.random() * 0.45);
           p.tx = width / 2 + Math.cos(angle) * dist;
           p.ty = height / 2 + Math.sin(angle) * dist;
+          p.heartAccent = false;
           continue;
         }
         const target = targets[i % targets.length];
         p.tx = target.x + (Math.random() - 0.5) * 1.8;
         p.ty = target.y + (Math.random() - 0.5) * 1.8;
+        p.heartAccent = Boolean(target.heartAccent);
       }
     };
 
@@ -442,7 +486,7 @@ export function ParticleIntroStage({ onComplete }: ParticleIntroStageProps) {
             : Math.min(0.98, p.alpha + 0.12);
 
           ctx.globalAlpha = p.alpha;
-          ctx.fillStyle = isHeartStep ? '#f5b7d1' : p.color;
+          ctx.fillStyle = p.heartAccent ? '#fb7185' : isHeartStep ? '#f5b7d1' : p.color;
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
           ctx.fill();
@@ -507,7 +551,7 @@ export function ParticleIntroStage({ onComplete }: ParticleIntroStageProps) {
             <span>Tap anywhere to start the countdown</span>
           </span>
           <span className={styles.tapSoundSub}>
-            Sound on for {EXPERIENCE_CONTENT.recipient.fullName} ✨
+            Sound on for Ayomide ❤️
           </span>
         </div>
       )}
