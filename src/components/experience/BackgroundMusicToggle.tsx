@@ -33,7 +33,7 @@ export function BackgroundMusicToggle({
   const [enabled, setEnabled] = useState(false);
   const [userExplicitlyMuted, setUserExplicitlyMuted] = useState(false);
 
-  const audioElRef = useRef<HTMLAudioElement | null>(null);
+  const audioElRef = useRef<HTMLVideoElement | null>(null);
   const audioBrokenRef = useRef(false);
   const hasAutoAttemptedRef = useRef(false);
   const fadeTimerRef = useRef<number | null>(null);
@@ -57,12 +57,21 @@ export function BackgroundMusicToggle({
   }, []);
 
   const fadeVolumeIn = useCallback(
-    (el: HTMLAudioElement) => {
+    (el: HTMLMediaElement) => {
       clearFade();
-      el.volume = 0.04;
+      try {
+        el.volume = 0.04;
+      } catch {
+        return;
+      }
       fadeTimerRef.current = window.setInterval(() => {
         const next = Math.min(TARGET_VOLUME, el.volume + 0.045);
-        el.volume = next;
+        try {
+          el.volume = next;
+        } catch {
+          clearFade();
+          return;
+        }
         if (next >= TARGET_VOLUME) {
           clearFade();
         }
@@ -217,13 +226,22 @@ export function BackgroundMusicToggle({
 
   return (
     <div className={styles.topRightDock}>
-      {/* Hidden managed audio element playing the post-intro romantic soundtrack */}
-      <audio
+      {/* Visually-hidden playsInline <video> so iOS Safari decodes background-song.mp4 reliably */}
+      <video
         ref={audioElRef}
         src={EXPERIENCE_CONTENT.backgroundSong.src}
         loop
         preload="auto"
         playsInline
+        style={{
+          position: 'fixed',
+          width: 1,
+          height: 1,
+          opacity: 0.001,
+          pointerEvents: 'none',
+          left: -9999,
+        }}
+        aria-hidden="true"
         onError={() => {
           audioBrokenRef.current = true;
         }}

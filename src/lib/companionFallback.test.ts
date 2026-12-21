@@ -53,18 +53,18 @@ describe('Bobo’s Little Messenger — Website-Aware Grounded Companion', () =>
     expect(res.suggestedAction?.targetAct).toBe('playlist');
   });
 
-  it('explains the 3-2-1 countdown, photo heart, videos, and promise with helpful navigation shortcuts', () => {
+  it('explains the 3-2-1 countdown, photo heart, playlist, and promise with helpful navigation shortcuts', () => {
     const countdown = generateCuratedCompanionReply('How do I replay the 3-2-1 countdown?', BASE_PROGRESS);
     expect(countdown.reply).toMatch(/3, 2, 1/i);
     expect(countdown.suggestedAction?.targetAct).toBe('particle-intro');
 
-    const videosAndPromise = generateCuratedCompanionReply(
-      'Tell me about the videos & promise',
+    const playlistAndPromise = generateCuratedCompanionReply(
+      'Tell me about the playlist & promise',
       BASE_PROGRESS
     );
-    expect(videosAndPromise.reply).toMatch(/Watch your surprise videos/i);
-    expect(videosAndPromise.reply).toMatch(/Read my promise/i);
-    expect(videosAndPromise.suggestedAction?.targetAct).toBe('heart-finale');
+    expect(playlistAndPromise.reply).toMatch(/REVIVAL/i);
+    expect(playlistAndPromise.reply).toMatch(/Read my promise/i);
+    expect(playlistAndPromise.suggestedAction?.targetAct).toBe('heart-finale');
 
     const audio = generateCuratedCompanionReply('How do I turn on sound or narration?', BASE_PROGRESS);
     expect(audio.reply).toMatch(/top-right/i);

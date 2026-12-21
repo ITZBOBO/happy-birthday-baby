@@ -163,20 +163,24 @@ function sampleShapePoints(
 /**
  * ACT 1: Signature Midnight-Blue, Soft Lavender & Glowing Blush-Pink
  * Matrix Letter Rain + Audio-Synchronized 60fps Particle Morph Countdown!
- * Plays the user's real "3, 2, 1!" countdown & song clip cleanly trimmed
- * before the TikTok outro, locked millisecond-for-millisecond to the particles.
+ *
+ * Uses a visually-hidden `<video playsInline>` (never `<audio>` for `.mp4`!)
+ * plus a wall-clock fallback anchor so iPhone Safari, WhatsApp in-app browser,
+ * and Android phones ALWAYS play both the "3, 2, 1!" sound and particle morph
+ * smoothly without stalling or freezing on initial load.
  */
 export function ParticleIntroStage({ onComplete }: ParticleIntroStageProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const mediaRef = useRef<HTMLVideoElement | null>(null);
   const completedRef = useRef(false);
   const onCompleteRef = useRef(onComplete);
   const startedRef = useRef(false);
-  const fallbackStartTimeRef = useRef<number | null>(null);
+  const wallStartRef = useRef<number | null>(null);
 
   const [needsTapForSound, setNeedsTapForSound] = useState(false);
   const [showSkip, setShowSkip] = useState(false);
   const [currentLabel, setCurrentLabel] = useState('3');
+  const [reducedMotionMode, setReducedMotionMode] = useState(false);
 
   const audioCfg = EXPERIENCE_CONTENT.particleIntro.countdownAudio;
 
@@ -184,24 +188,28 @@ export function ParticleIntroStage({ onComplete }: ParticleIntroStageProps) {
     onCompleteRef.current = onComplete;
   }, [onComplete]);
 
-  const stopAudio = useCallback(() => {
-    const el = audioRef.current;
+  const stopMedia = useCallback(() => {
+    const el = mediaRef.current;
     if (el) {
       el.pause();
-      el.currentTime = 0;
+      try {
+        el.currentTime = 0;
+      } catch {
+        // Ignore if not seekable yet
+      }
     }
   }, []);
 
   const finishIntro = useCallback(() => {
     if (completedRef.current) return;
     completedRef.current = true;
-    stopAudio();
+    stopMedia();
     onCompleteRef.current();
-  }, [stopAudio]);
+  }, [stopMedia]);
 
-  // Pre-park the audio head at the exact "3!" cue once metadata loads
+  // Pre-park the media head at the exact "3!" cue once metadata loads
   useEffect(() => {
-    const el = audioRef.current;
+    const el = mediaRef.current;
     if (!el || !audioCfg) return;
 
     const seekToCue = () => {
@@ -224,55 +232,117 @@ export function ParticleIntroStage({ onComplete }: ParticleIntroStageProps) {
     };
   }, [audioCfg]);
 
-  // Attempt starting the countdown audio + sequence cleanly
+  /**
+   * Starts the countdown cleanly:
+   * - On a user tap: immediately locks wall-clock fallback AND synchronously calls `el.play()`
+   *   so iOS Safari / WhatsApp WebView honors the gesture AND particles NEVER freeze while buffering!
+   * - On automatic mount: tries `el.play()`; if blocked or slow (all mobile browsers), reveals
+   *   the full-screen "Tap anywhere to start" prompt immediately while Matrix rain falls behind it.
+   */
   const beginSequence = useCallback(
-    async (fromUserGesture: boolean) => {
+    (fromUserGesture: boolean) => {
       if (startedRef.current) return;
 
+      const el = mediaRef.current;
+
       if (fromUserGesture) {
-        // Trigger WebAudio unlock without awaiting before el.play() so iOS Safari keeps user activation
+        // Mark started immediately so the user gets instant visual feedback on tap
+        startedRef.current = true;
+        wallStartRef.current = performance.now();
+        setNeedsTapForSound(false);
         void unlockBrowserAudio();
+
+        if (el && audioCfg) {
+          try {
+            el.muted = false;
+            el.volume = 1;
+            if (el.readyState >= 1) {
+              el.currentTime = audioCfg.startTimeSec;
+            }
+          } catch {
+            // iOS Safari may make volume read-only or defer seek until loadedmetadata
+          }
+
+          const seekAfterMetadata = () => {
+            if (el.currentTime < audioCfg.startTimeSec - 0.15) {
+              try {
+                el.currentTime = audioCfg.startTimeSec;
+              } catch {
+                // Ignore late seek errors
+              }
+            }
+          };
+
+          const playPromise = el.play();
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise
+              .then(() => {
+                if (el.readyState >= 1) {
+                  seekAfterMetadata();
+                } else {
+                  el.addEventListener('loadedmetadata', seekAfterMetadata, { once: true });
+                }
+              })
+              .catch(() => {
+                // Wall-clock fallback is already running smoothly — particles still complete cleanly!
+              });
+          }
+        }
+        return;
       }
 
-      const el = audioRef.current;
-      if (el && audioCfg) {
-        try {
-          el.volume = 1;
-          if (el.readyState >= 1) {
-            el.currentTime = audioCfg.startTimeSec;
-          }
-          await el.play();
-          if (el.readyState >= 1 && el.currentTime < audioCfg.startTimeSec - 0.15) {
-            el.currentTime = audioCfg.startTimeSec;
-          } else if (el.readyState < 1) {
-            const seekOnce = () => {
-              if (el.currentTime < audioCfg.startTimeSec - 0.15) {
+      // Automatic mount attempt (succeeds on permissive desktop browsers; prompts cleanly on phones)
+      if (!el || !audioCfg) {
+        startedRef.current = true;
+        wallStartRef.current = performance.now();
+        setNeedsTapForSound(false);
+        return;
+      }
+
+      // If play() neither resolves nor rejects within 220ms (common on cold iOS cellular),
+      // show the tap prompt right away so the user never stares at an empty dark screen!
+      const promptFallbackTimer = window.setTimeout(() => {
+        if (!startedRef.current) {
+          setNeedsTapForSound(true);
+        }
+      }, 220);
+
+      try {
+        el.muted = false;
+        el.volume = 1;
+        if (el.readyState >= 1) {
+          el.currentTime = audioCfg.startTimeSec;
+        }
+        const playPromise = el.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise
+            .then(() => {
+              window.clearTimeout(promptFallbackTimer);
+              if (startedRef.current) return;
+              startedRef.current = true;
+              wallStartRef.current = performance.now();
+              setNeedsTapForSound(false);
+              if (el.readyState >= 1 && el.currentTime < audioCfg.startTimeSec - 0.15) {
                 try {
                   el.currentTime = audioCfg.startTimeSec;
                 } catch {
-                  // Ignore late seek errors
+                  // Ignore
                 }
               }
-            };
-            el.addEventListener('loadedmetadata', seekOnce, { once: true });
-          }
-          startedRef.current = true;
-          setNeedsTapForSound(false);
-          return;
-        } catch {
-          if (!fromUserGesture) {
-            // Browser blocked unmuted autoplay on initial load — wait for 1 gentle tap
-            // while Matrix rain keeps falling so she NEVER misses the "3, 2, 1!" sound!
-            setNeedsTapForSound(true);
-            return;
-          }
+            })
+            .catch(() => {
+              window.clearTimeout(promptFallbackTimer);
+              if (!startedRef.current) {
+                setNeedsTapForSound(true);
+              }
+            });
+        }
+      } catch {
+        window.clearTimeout(promptFallbackTimer);
+        if (!startedRef.current) {
+          setNeedsTapForSound(true);
         }
       }
-
-      // Fallback timer mode if audio unavailable even after user tap
-      startedRef.current = true;
-      fallbackStartTimeRef.current = performance.now();
-      setNeedsTapForSound(false);
     },
     [audioCfg]
   );
@@ -280,29 +350,29 @@ export function ParticleIntroStage({ onComplete }: ParticleIntroStageProps) {
   // Attempt immediate start on page load; reveal Skip button gently after 2.4s
   useEffect(() => {
     const startFrame = window.requestAnimationFrame(() => {
-      void beginSequence(false);
+      beginSequence(false);
     });
     const skipTimer = window.setTimeout(() => setShowSkip(true), 2400);
 
     return () => {
       window.cancelAnimationFrame(startFrame);
       window.clearTimeout(skipTimer);
-      stopAudio();
+      stopMedia();
     };
-  }, [beginSequence, stopAudio]);
+  }, [beginSequence, stopMedia]);
 
-  // Canvas animation loop driven directly by the audio clock once started
+  // Canvas animation loop driven by live media clock (with rock-solid wall-clock fallback)
   useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      const frame = window.requestAnimationFrame(() => setReducedMotionMode(true));
+      return () => window.cancelAnimationFrame(frame);
+    }
+
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      const quickTimer = window.setTimeout(finishIntro, 1800);
-      return () => window.clearTimeout(quickTimer);
-    }
 
     let width = window.innerWidth;
     let height = window.innerHeight;
@@ -331,7 +401,7 @@ export function ParticleIntroStage({ onComplete }: ParticleIntroStageProps) {
       (_, i) => colPalette[i % colPalette.length]
     );
 
-    const particleCount = width < 640 ? 950 : 1650;
+    const particleCount = width < 640 ? 900 : 1600;
     const particleColors = ['#f8fafc', '#f5b7d1', '#f472b6', '#ddd6fe', '#c4b5fd'];
     const particles: MorphParticle[] = Array.from({ length: particleCount }, () => ({
       x: width * 0.5 + (Math.random() - 0.5) * width * 0.85,
@@ -373,44 +443,55 @@ export function ParticleIntroStage({ onComplete }: ParticleIntroStageProps) {
 
     const totalDurationSec = audioCfg
       ? audioCfg.endTimeSec - audioCfg.startTimeSec
-      : 11.6;
+      : 11.55;
 
     const render = (now: number) => {
       frameTick += 1;
 
-      // Read current elapsed seconds directly from the playing countdown audio!
       let elapsedSec = -1;
-      const audioEl = audioRef.current;
+      const mediaEl = mediaRef.current;
 
       if (startedRef.current) {
-        if (audioEl && audioCfg && !audioEl.paused) {
-          const mediaTime = audioEl.currentTime;
-          elapsedSec = Math.max(0, mediaTime - audioCfg.startTimeSec);
+        const mediaPlayingAndSeeked =
+          Boolean(mediaEl && audioCfg) &&
+          !mediaEl!.paused &&
+          mediaEl!.readyState >= 2 &&
+          mediaEl!.currentTime >= audioCfg!.startTimeSec + 0.02;
 
-          // Smooth volume fade-out before the TikTok chime at 13s
+        if (mediaPlayingAndSeeked && mediaEl && audioCfg) {
+          const mediaTime = mediaEl.currentTime;
+          elapsedSec = Math.max(0, mediaTime - audioCfg.startTimeSec);
+          // Keep wall-clock anchor synced seamlessly in case mobile briefly buffers
+          wallStartRef.current = now - elapsedSec * 1000;
+
           if (mediaTime >= audioCfg.fadeStartSec) {
             const fadeSpan = Math.max(0.1, audioCfg.endTimeSec - audioCfg.fadeStartSec);
             const fadeProgress = Math.min(1, (mediaTime - audioCfg.fadeStartSec) / fadeSpan);
-            audioEl.volume = Math.max(0, 1 - fadeProgress);
+            try {
+              mediaEl.volume = Math.max(0, 1 - fadeProgress);
+            } catch {
+              // Ignore read-only volume on iOS
+            }
           }
 
           if (mediaTime >= audioCfg.endTimeSec) {
             finishIntro();
             return;
           }
-        } else if (fallbackStartTimeRef.current !== null) {
-          elapsedSec = (now - fallbackStartTimeRef.current) / 1000;
+        } else if (wallStartRef.current !== null) {
+          // Wall-clock guarantee: particles ALWAYS flow smoothly even during mobile buffering
+          elapsedSec = (now - wallStartRef.current) / 1000;
           if (elapsedSec >= totalDurationSec) {
             finishIntro();
             return;
           }
-        } else if (audioEl?.ended) {
+        } else if (mediaEl?.ended) {
           finishIntro();
           return;
         }
       }
 
-      // Advance cue sheet synchronously with the countdown audio clock
+      // Advance cue sheet synchronously
       if (elapsedSec >= 0) {
         let targetIdx = 0;
         for (let i = COUNTDOWN_CUE_SHEET.length - 1; i >= 0; i--) {
@@ -507,6 +588,48 @@ export function ParticleIntroStage({ onComplete }: ParticleIntroStageProps) {
     };
   }, [audioCfg, finishIntro]);
 
+  // Accessible gentle step progression when device has Reduce Motion enabled
+  useEffect(() => {
+    if (!reducedMotionMode || needsTapForSound) return;
+    const totalDurationSec = audioCfg
+      ? audioCfg.endTimeSec - audioCfg.startTimeSec
+      : 11.55;
+
+    const timer = window.setInterval(() => {
+      if (!startedRef.current) return;
+      const mediaEl = mediaRef.current;
+      let elapsedSec = 0;
+
+      if (
+        mediaEl &&
+        audioCfg &&
+        !mediaEl.paused &&
+        mediaEl.readyState >= 2 &&
+        mediaEl.currentTime >= audioCfg.startTimeSec + 0.02
+      ) {
+        elapsedSec = mediaEl.currentTime - audioCfg.startTimeSec;
+        wallStartRef.current = performance.now() - elapsedSec * 1000;
+      } else if (wallStartRef.current !== null) {
+        elapsedSec = (performance.now() - wallStartRef.current) / 1000;
+      }
+
+      if (elapsedSec >= totalDurationSec) {
+        window.clearInterval(timer);
+        finishIntro();
+        return;
+      }
+
+      for (let i = COUNTDOWN_CUE_SHEET.length - 1; i >= 0; i--) {
+        if (elapsedSec >= COUNTDOWN_CUE_SHEET[i].atSec) {
+          setCurrentLabel(COUNTDOWN_CUE_SHEET[i].label || '♥');
+          break;
+        }
+      }
+    }, 120);
+
+    return () => window.clearInterval(timer);
+  }, [audioCfg, finishIntro, needsTapForSound, reducedMotionMode]);
+
   return (
     <motion.section
       className={styles.stage}
@@ -519,30 +642,38 @@ export function ParticleIntroStage({ onComplete }: ParticleIntroStageProps) {
         {currentLabel}
       </span>
 
-      {/* Hidden managed audio element playing the exact 3-2-1 countdown & song drop */}
+      {/* Visually-hidden playsInline <video> so iOS Safari & WhatsApp WebView decode .mp4 audio cleanly */}
       {audioCfg && (
-        <audio
-          ref={audioRef}
+        <video
+          ref={mediaRef}
           src={audioCfg.src}
           preload="auto"
           playsInline
+          className={styles.hiddenMedia}
+          aria-hidden="true"
         />
       )}
 
-      <canvas ref={canvasRef} className={styles.canvas} />
+      {reducedMotionMode ? (
+        <div className={styles.reducedDisplay}>
+          {!needsTapForSound && <span className={styles.reducedWord}>{currentLabel}</span>}
+        </div>
+      ) : (
+        <canvas ref={canvasRef} className={styles.canvas} />
+      )}
 
-      {/* Shown only if browser blocks unmuted autoplay on initial load so she NEVER misses the 3-2-1 sound */}
+      {/* Shown immediately on phones where browser requires a tap to unlock unmuted sound */}
       {needsTapForSound && (
         <div
           className={styles.tapSoundOverlay}
-          onClick={() => void beginSequence(true)}
+          onClick={() => beginSequence(true)}
           role="button"
           tabIndex={0}
           aria-label="Tap anywhere to start countdown with sound"
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
-              void beginSequence(true);
+              beginSequence(true);
             }
           }}
         >

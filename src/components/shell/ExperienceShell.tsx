@@ -2,7 +2,6 @@
 
 import { useCallback, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { EXPERIENCE_CONTENT } from '@/config/content';
 import type { WebsiteAct } from '@/config/content.types';
 import { audioManager } from '@/lib/audioManager';
 import { StarryNightCanvas } from '@/components/experience/StarryNightCanvas';
@@ -12,8 +11,6 @@ import { CelebrationStage } from '@/components/experience/CelebrationStage';
 import { FlipPhotoBookStage } from '@/components/experience/FlipPhotoBookStage';
 import { PlaylistLoungeStage } from '@/components/experience/PlaylistLoungeStage';
 import { PhotoHeartFinaleStage } from '@/components/experience/PhotoHeartFinaleStage';
-import { StageVideoCard } from '@/components/stages/StageVideoCard';
-import { StageTransitionBridge } from '@/components/stages/StageTransitionBridge';
 import { AudioNowPlayingBar } from '@/components/shell/AudioNowPlayingBar';
 import { DiscoveryToast } from '@/components/shell/DiscoveryToast';
 import { CompanionOrb } from '@/components/companion/CompanionOrb';
@@ -24,7 +21,6 @@ export function ExperienceShell() {
   const [introRunKey, setIntroRunKey] = useState(0);
   const [isPlaylistPlaying, setIsPlaylistPlaying] = useState(false);
 
-  const isVideoAct = act === 'video-one' || act === 'video-two';
   const showStarryCanvas = act !== 'particle-intro';
   const showFloatingHearts =
     act === 'celebration' ||
@@ -61,7 +57,7 @@ export function ExperienceShell() {
       {showStarryCanvas && <StarryNightCanvas showFloatingHearts={showFloatingHearts} />}
 
       {act !== 'particle-intro' && (
-        <BackgroundMusicToggle mutedForVideo={isVideoAct || isPlaylistPlaying} />
+        <BackgroundMusicToggle mutedForVideo={isPlaylistPlaying} />
       )}
 
       <AnimatePresence mode="wait">
@@ -98,39 +94,9 @@ export function ExperienceShell() {
         {act === 'heart-finale' && (
           <PhotoHeartFinaleStage
             key="act-heart-finale"
-            onOpenVideos={() => goTo('video-one')}
             onOpenAlbum={() => goTo('photo-book')}
             onOpenPlaylist={() => goTo('playlist')}
             onReplayAll={handleReplayAll}
-          />
-        )}
-
-        {act === 'video-one' && (
-          <StageVideoCard
-            key="act-video-one"
-            config={EXPERIENCE_CONTENT.videos.firstVideo}
-            continueLabel="Continue to next moment"
-            onComplete={() => goTo('transition-bridge')}
-          />
-        )}
-
-        {act === 'transition-bridge' && (
-          <StageTransitionBridge
-            key="act-transition-bridge"
-            message={
-              EXPERIENCE_CONTENT.videos.firstVideo.afterTransitionMessage ??
-              'Okay... I have one more thing to show you.'
-            }
-            onContinue={() => goTo('video-two')}
-          />
-        )}
-
-        {act === 'video-two' && (
-          <StageVideoCard
-            key="act-video-two"
-            config={EXPERIENCE_CONTENT.videos.personalBirthdayVideo}
-            continueLabel="Return to your heart finale"
-            onComplete={() => goTo('heart-finale')}
           />
         )}
       </AnimatePresence>

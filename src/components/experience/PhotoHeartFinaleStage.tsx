@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   BookOpen,
-  Film,
   Heart,
   Mail,
   Music2,
@@ -20,7 +19,6 @@ import { NarrationControls } from '@/components/shared/NarrationControls';
 import styles from './PhotoHeartFinaleStage.module.css';
 
 interface PhotoHeartFinaleStageProps {
-  onOpenVideos: () => void;
   onOpenAlbum: () => void;
   onOpenPlaylist?: () => void;
   onReplayAll: () => void;
@@ -122,7 +120,6 @@ function TileImage({
  * ACT 4: Razor-Sharp 3D Floating Photo Heart Mosaic Finale + Videos & Final Promise
  */
 export function PhotoHeartFinaleStage({
-  onOpenVideos,
   onOpenAlbum,
   onOpenPlaylist,
   onReplayAll,
@@ -301,13 +298,8 @@ export function PhotoHeartFinaleStage({
         </div>
       </div>
 
-      {/* Seamless Gateway to Her Personal Videos, Final Promise Letter & Replay */}
+      {/* Seamless Gateway to Final Promise Letter, Playlist, Photo Album & Replay */}
       <div className={styles.actionDock}>
-        <button type="button" className={styles.primaryAction} onClick={onOpenVideos}>
-          <Film size={16} aria-hidden="true" />
-          <span>Watch your surprise videos</span>
-        </button>
-
         <button
           type="button"
           className={styles.primaryAction}

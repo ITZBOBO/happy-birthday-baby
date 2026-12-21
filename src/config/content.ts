@@ -804,13 +804,13 @@ export const EXPERIENCE_CONTENT: ExperienceContentConfig = {
   companion: {
     name: "Bobo's Little Messenger",
     roleDescription:
-      'A tiny glowing celestial guide who knows everything about Ayomi Kemisola’s interactive birthday website—the 3-2-1 countdown, starry celebration, 3D photo album, 3D photo heart, surprise videos, and Final Promise.',
+      'A tiny glowing celestial guide who knows everything about Ayomi Kemisola’s interactive birthday website—the 3-2-1 countdown, starry celebration, 3D photo album, Your Soundtrack playlist, 3D photo heart, and Final Promise.',
     ambientWhispers: [
       'Someone put a lot of love into this little website 🤭',
       'Ask me anything about this birthday world ✨',
       'Psst… tap any portrait inside the 3D heart to view it up close 💗',
       'Try tapping "Listen" in your photo album to hear the notes read aloud 🎧',
-      "Don't miss the surprise videos & Final Promise waiting below the heart 💌",
+      "Don't miss Your Soundtrack & 'Read my promise' waiting below the heart 💌",
     ],
     stageGreetings: {
       'particle-intro':
@@ -818,17 +818,17 @@ export const EXPERIENCE_CONTENT: ExperienceContentConfig = {
       celebration:
         'Happy Birthday, Ayomi ✨ You’re on the Starry Celebration stage with the candlelit wishes and ukulele kitten! Tap "Open your photo album" whenever you’re ready to flip through your keepsake book.',
       'photo-book':
-        'Welcome to your 3D Flipping Photo Album, Ayomi 📖 There are 7 spreads (13 portraits of you!) with typewriter love notes above the book. Tap a page or "Turn page" to flip—and closing the final spread reveals your Midnight Playlist!',
+        'Welcome to your 3D Flipping Photo Album, Ayomi 📖 There are 7 spreads (13 portraits of you!) with typewriter love notes above the book. Tap a page or "Turn page" to flip—and closing the final spread reveals Your Soundtrack!',
       playlist:
         'Look who paid attention to your Top Songs 🤭 Tap any of your 5 favorites—from #1 REVIVAL to Judah (Live)—to play it right here, then tap "Continue to your heart" when you’re ready for the finale!',
       'heart-finale':
-        'You made it to your 3D Photo Heart Finale! 💖 Move across the heart to tilt it in 3D, tap any portrait tile to open it up close, and don’t miss "Watch your surprise videos", "Read my promise", and "Your playlist" right below.',
+        'You made it to your 3D Photo Heart Finale! 💖 Move across the heart to tilt it in 3D, tap any portrait tile to open it up close, and don’t miss "Read my promise" and "Your playlist" right below.',
       'video-one':
-        'Sit back and enjoy your first surprise birthday video 🎬 There’s another personal video waiting right after it.',
+        'Sit back and enjoy this birthday moment ✨',
       'transition-bridge':
-        'Pause for a heartbeat—Bobo has one more personal birthday video waiting right behind this screen ✨',
+        'Pause for a heartbeat—more starlight awaits ✨',
       'video-two':
-        'This is Bobo’s personal birthday message recorded just for you, Ayomi 💌',
+        'Enjoy this personal birthday moment, Ayomi 💌',
     },
     destinationGreetings: {
       universe:
@@ -851,21 +851,20 @@ export const EXPERIENCE_CONTENT: ExperienceContentConfig = {
       'Act 3 (3D Flipping Photo Album): An interactive 3D perspective keepsake book titled "For Ayomi Kemisola" with a pearl cover showing two hands cradling a glowing heart. Inside are 7 full spreads featuring 13 portraits of Ayomi, each paired with a live typewriter love-note banner above the book, poetic captions on every photo, and a "Listen" toggle offering Read, AI Voice, or Bobo’s recorded voice narration.',
       'Act 4 (Your Soundtrack): Right after closing the photo album (and reachable anytime via "Your playlist"), an editorial listening lounge showcases your real YouTube Music Top 5 songs: #1 REVIVAL by Anendlessocean (25 minutes), #2 Prayer No Dey Kill by Akinwande Philip Okikijesu, #3 Reckless Lover by Paul Tomisin, #4 Rahama (Live) by kaestrings, and #5 Judah (Live) by Dunsin Oyekan. Each track plays inline via YouTube (pausing background music automatically) and links directly to YouTube Music.',
       'Act 5 (3D Photo Heart Finale): Displays all 13 of Ayomi’s portraits sculpted into a sharp 21-tile floating 3D glowing heart (18 perimeter portraits + 3 forward hero portraits) that smoothly tilts in 3D as you move or drag across it. Tapping any tile opens that photo up close in a lightbox with its caption and narration controls.',
-      'Surprise Videos: Beneath the 3D Photo Heart, tapping "Watch your surprise videos" opens two back-to-back cinematic video cards—first a surprise birthday video, then a gentle bridge ("Okay... I have one more thing to show you."), followed by Bobo’s personal recorded birthday message.',
       'Final Promise Letter: Beneath the 3D Photo Heart, tapping "Read my promise" reveals a deeply sincere letter titled "To Keep Choosing You, Every Season"—communicating love, gratitude, steady support, and excitement for future memories together (note: it is a heartfelt commitment letter, not a marriage proposal). She can read it, listen via voice/AI narration, and tap "Hold this promise in the stars" for a glowing celesta chord moment.',
-      'Music & Audio Controls: A circular sound button in the top-right corner plays gentle birthday background music (and automatically softens during videos and narration so two audio tracks never clash).',
+      'Music & Audio Controls: A circular sound button in the top-right corner plays gentle birthday background music (and automatically softens during playlist playback and narration so two audio tracks never clash).',
       'Note to owner: You can add real shared facts, favorite treats, or approved birthday notes right here in src/config/content.ts so Bobo’s Little Messenger can reference them without ever inventing memories.',
     ],
     unknownFactReplies: [
       "Ooh, Bobo kept that one just between the two of you—he didn't tell a little star like me! 🤭",
       "Hmm, I only know about this birthday website and the notes Bobo shared with me. Ask him directly—I bet he'll smile ✨",
-      "My tiny starlight memory only knows what's inside this website! Want a tour of the photo album, 3D heart, videos, or promise instead? 💌",
+      "My tiny starlight memory only knows what's inside this website! Want a tour of your photo album, soundtrack, 3D heart, or promise instead? 💌",
     ],
     quickPrompts: [
       "What's on this website? ✨",
       'What can I do on this page?',
       'How does the photo album work?',
-      'Tell me about the videos & promise 💌',
+      'Tell me about the playlist & promise 💌',
     ],
   },
 };

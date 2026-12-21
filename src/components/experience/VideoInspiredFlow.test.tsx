@@ -44,7 +44,7 @@ describe('New 60fps Video-Inspired Birthday Flow', () => {
     useExperienceStore.getState().resetProgress();
   });
 
-  it('mounts the 3-2-1 countdown audio track and shows tap-for-sound fallback when autoplay is blocked', async () => {
+  it('mounts the 3-2-1 countdown MP4 inside a mobile-safe video tag and shows tap-for-sound fallback when autoplay is blocked', async () => {
     const playSpy = vi
       .spyOn(HTMLMediaElement.prototype, 'play')
       .mockRejectedValueOnce(new Error('Autoplay blocked'))
@@ -56,9 +56,9 @@ describe('New 60fps Video-Inspired Birthday Flow', () => {
     const onComplete = vi.fn();
     const { container } = renderWithMotion(<ParticleIntroStage onComplete={onComplete} />);
 
-    const audio = container.querySelector('audio');
-    expect(audio).not.toBeNull();
-    expect(audio?.getAttribute('src')).toBe('/media/audio/special/countdown-sound.mp4');
+    const media = container.querySelector('video');
+    expect(media).not.toBeNull();
+    expect(media?.getAttribute('src')).toBe('/media/audio/special/countdown-sound.mp4');
 
     const tapPrompt = await screen.findByRole('button', {
       name: /Tap anywhere to start countdown with sound/i,
@@ -76,7 +76,7 @@ describe('New 60fps Video-Inspired Birthday Flow', () => {
     pauseSpy.mockRestore();
   });
 
-  it('auto-plays the post-intro romantic soundtrack and pauses when muted for video', async () => {
+  it('auto-plays the post-intro romantic soundtrack in a mobile-safe video tag and pauses when playlist plays', async () => {
     const playSpy = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
     const pauseSpy = vi
       .spyOn(HTMLMediaElement.prototype, 'pause')
@@ -84,9 +84,9 @@ describe('New 60fps Video-Inspired Birthday Flow', () => {
 
     const { container, rerender } = renderWithMotion(<BackgroundMusicToggle mutedForVideo={false} />);
 
-    const audio = container.querySelector('audio');
-    expect(audio).not.toBeNull();
-    expect(audio?.getAttribute('src')).toBe('/media/audio/special/background-song.mp4');
+    const media = container.querySelector('video');
+    expect(media).not.toBeNull();
+    expect(media?.getAttribute('src')).toBe('/media/audio/special/background-song.mp4');
 
     await waitFor(() => {
       expect(playSpy).toHaveBeenCalled();
@@ -175,15 +175,13 @@ describe('New 60fps Video-Inspired Birthday Flow', () => {
     expect(onPlaybackActiveChange).toHaveBeenCalledWith(false);
   });
 
-  it('renders the 18-tile 3D photo heart finale and opens both video gateway and final promise letter', async () => {
-    const onOpenVideos = vi.fn();
+  it('renders the 21-tile 3D photo heart finale without surprise videos and opens playlist and final promise letter', async () => {
     const onOpenAlbum = vi.fn();
     const onOpenPlaylist = vi.fn();
     const onReplayAll = vi.fn();
 
     renderWithMotion(
       <PhotoHeartFinaleStage
-        onOpenVideos={onOpenVideos}
         onOpenAlbum={onOpenAlbum}
         onOpenPlaylist={onOpenPlaylist}
         onReplayAll={onReplayAll}
@@ -191,14 +189,13 @@ describe('New 60fps Video-Inspired Birthday Flow', () => {
     );
 
     expect(screen.getByText('Happy Birthday, My Baby')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Watch your surprise videos/i })).not.toBeInTheDocument();
+
     const tiles = screen.getAllByRole('button', { name: /View photo:/i });
     expect(tiles).toHaveLength(21);
 
     fireEvent.click(screen.getByRole('button', { name: /Your playlist/i }));
     expect(onOpenPlaylist).toHaveBeenCalledTimes(1);
-
-    fireEvent.click(screen.getByRole('button', { name: /Watch your surprise videos/i }));
-    expect(onOpenVideos).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole('button', { name: /Read my promise/i }));
     expect(await screen.findByText(/To Keep Choosing You, Every Season/i)).toBeInTheDocument();
@@ -214,7 +211,7 @@ describe('New 60fps Video-Inspired Birthday Flow', () => {
     fireEvent.click(screen.getByRole('button', { name: /Open Bobo's Little Messenger/i }));
     expect(screen.getByText(/Website guide • 3D Photo Album/i)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /Tell me about the videos & promise/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Tell me about the playlist & promise/i }));
     const jumpBtn = await screen.findByRole('button', { name: /Go to 3D Photo Heart/i });
     fireEvent.click(jumpBtn);
 

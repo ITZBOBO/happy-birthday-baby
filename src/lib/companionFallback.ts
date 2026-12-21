@@ -112,19 +112,22 @@ export function generateCuratedCompanionReply(
     };
   }
 
-  // 3. Both Videos & Final Promise together (e.g., quick prompt)
-  const asksVideos = /\b(video|videos|watch|clip|clips|movie|film|recorded)\b/i.test(q);
+  // 3. Both Playlist & Final Promise together (e.g., quick prompt)
+  const asksPlaylist =
+    /\b(playlist|top songs|top 5|revival|anendlessocean|prayer no dey kill|reckless lover|paul tomisin|rahama|kaestrings|judah|dunsin|vinyl|soundtrack|songs)\b/i.test(
+      q
+    );
   const asksPromise = /\b(promise|letter|ending|finale|tomorrow|future|seal)\b/i.test(q);
 
-  if (asksVideos && asksPromise) {
+  if (asksPlaylist && asksPromise) {
     return {
-      reply: `Right below your 3D Photo Heart, you'll find two special buttons: "Watch your surprise videos" (two cinematic birthday video cards from ${sender} back-to-back) and "Read my promise" (a heartfelt letter about choosing and supporting you, complete with voice narration and a glowing starlight chime) 💌`,
+      reply: `Your Soundtrack plays all five of your Top Songs (#1 REVIVAL through Judah Live), and right below your 3D Photo Heart you'll find "Read my promise"—a sincere letter from ${sender} about choosing and supporting you, with voice narration and a glowing starlight chime 💌`,
       mood: 'whispering',
       source: 'curated',
       suggestedAction:
-        progress.currentAct === 'heart-finale'
-          ? { label: 'Watch surprise videos', targetAct: 'video-one' }
-          : { label: 'Go to 3D Photo Heart', targetAct: 'heart-finale' },
+        progress.currentAct !== 'heart-finale'
+          ? { label: 'Go to 3D Photo Heart', targetAct: 'heart-finale' }
+          : { label: 'Open Your Soundtrack', targetAct: 'playlist' },
     };
   }
 
@@ -146,11 +149,7 @@ export function generateCuratedCompanionReply(
   }
 
   // 5. Your Soundtrack / Top 5 Songs
-  if (
-    /\b(playlist|top songs|top 5|revival|anendlessocean|prayer no dey kill|reckless lover|paul tomisin|rahama|kaestrings|judah|dunsin|vinyl|soundtrack|songs)\b/i.test(
-      q
-    )
-  ) {
+  if (asksPlaylist) {
     return {
       reply: `Your Soundtrack features all five of your YouTube Music Top Songs: #1 REVIVAL (Anendlessocean), #2 Prayer No Dey Kill, #3 Reckless Lover, #4 Rahama (Live), and #5 Judah (Live) 🎶 Tap any song to play it right here or open it in YouTube Music!`,
       mood: 'happy',
@@ -162,20 +161,7 @@ export function generateCuratedCompanionReply(
     };
   }
 
-  // 6. Surprise Videos specifically
-  if (asksVideos) {
-    return {
-      reply: `There are two cinematic surprise videos waiting for you 🎬 Tap "Watch your surprise videos" beneath the 3D Photo Heart—first plays a special surprise clip, then a quiet transition note, and right after that is ${sender}'s personal birthday video message.`,
-      mood: 'happy',
-      source: 'curated',
-      suggestedAction: {
-        label: 'Watch surprise videos',
-        targetAct: 'video-one',
-      },
-    };
-  }
-
-  // 5. Final Promise Letter specifically
+  // 6. Final Promise Letter specifically
   if (asksPromise) {
     const sealedLine = progress.promiseCompleted
       ? `You already sealed it in the stars, ${recipient} ✨ You can still open "Read my promise" anytime to revisit ${sender}'s words or listen again.`
@@ -216,7 +202,7 @@ export function generateCuratedCompanionReply(
     )
   ) {
     return {
-      reply: `Tap the glowing music button in the top-right corner anytime to toggle the birthday soundtrack—it automatically softens during videos and narration 🎧 Inside the photo album, heart photo viewer, and Final Promise letter, you can choose Read, AI Voice, or ${sender}'s recorded voice!`,
+      reply: `Tap the glowing music button in the top-right corner anytime to toggle the birthday soundtrack—it automatically softens during Your Soundtrack playback and narration 🎧 Inside the photo album, heart photo viewer, and Final Promise letter, you can choose Read, AI Voice, or ${sender}'s recorded voice!`,
       mood: 'happy',
       source: 'curated',
     };
@@ -254,7 +240,7 @@ export function generateCuratedCompanionReply(
       };
     }
     return {
-      reply: `Here are the sweetest touches tucked into this website: tilt the 3D Photo Heart by moving across it, tap any individual portrait tile to inspect it up close, watch both surprise videos, and tap "Hold this promise in the stars" inside the Final Promise letter for a celesta chime 🤭✨`,
+      reply: `Here are the sweetest touches tucked into this website: tilt the 3D Photo Heart by moving across it, tap any individual portrait tile to inspect it up close, spin your Top 5 songs in Your Soundtrack, and tap "Hold this promise in the stars" inside the Final Promise letter for a celesta chime 🤭✨`,
       mood: 'whispering',
       source: 'curated',
       suggestedAction:
@@ -271,7 +257,7 @@ export function generateCuratedCompanionReply(
     )
   ) {
     return {
-      reply: `This is "${EXPERIENCE_CONTENT.projectTitle}"—a midnight-blue birthday website ${sender} made just for ${EXPERIENCE_CONTENT.recipient.fullName} ✨ It flows through five chapters: your beat-synced 3-2-1 countdown, a starry ukulele celebration, a ${spreadCount}-spread 3D flipping photo album (13 portraits!), your Top 5 Midnight Vinyl Playlist, and a 3D Photo Heart Finale with surprise videos and a heartfelt Final Promise letter 💌`,
+      reply: `This is "${EXPERIENCE_CONTENT.projectTitle}"—a midnight-blue birthday website ${sender} made just for ${EXPERIENCE_CONTENT.recipient.fullName} ✨ It flows through five chapters: your beat-synced 3-2-1 countdown, a starry ukulele celebration, a ${spreadCount}-spread 3D flipping photo album (13 portraits!), Your Soundtrack (your Top 5 songs), and a 3D Photo Heart Finale with a heartfelt Final Promise letter 💌`,
       mood: 'happy',
       source: 'curated',
     };
@@ -284,7 +270,7 @@ export function generateCuratedCompanionReply(
     )
   ) {
     return {
-      reply: `Hehe, hi ${recipient}! Happy Birthday ✨ Ask me anything about this website—your photo album, the 3D heart, the countdown, the videos, or ${sender}'s promise!`,
+      reply: `Hehe, hi ${recipient}! Happy Birthday ✨ Ask me anything about this website—your photo album, your soundtrack, the 3D heart, the countdown, or ${sender}'s promise!`,
       mood: 'happy',
       source: 'curated',
     };
