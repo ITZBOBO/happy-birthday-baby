@@ -4,13 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
-  Disc3,
-  ExternalLink,
-  Heart,
-  Music2,
+  ArrowRight,
+  ArrowUpRight,
   Pause,
   Play,
-  Sparkles,
 } from 'lucide-react';
 import { EXPERIENCE_CONTENT } from '@/config/content';
 import { useMediaAvailability } from '@/lib/mediaAvailability';
@@ -24,10 +21,9 @@ interface PlaylistLoungeStageProps {
 }
 
 /**
- * ACT 4: Ayomi's Midnight Vinyl Soundtrack Lounge
- * Celebrates her real YouTube Music Top 5 songs with a spinning celestial vinyl
- * spotlight, inline official YouTube playback (or optional local MP3s), and
- * direct YouTube Music links—automatically pausing background music when spun.
+ * ACT 4: Minimal Editorial Vinyl Listening Sheet — "Your Soundtrack"
+ * Clean Apple-Music / liner-notes aesthetic showcasing Ayomi's Top 5 songs
+ * with crisp cover art, inline official YouTube playback, and YouTube Music links.
  */
 export function PlaylistLoungeStage({
   onContinue,
@@ -91,43 +87,43 @@ export function PlaylistLoungeStage({
     nextFn();
   };
 
+  const trackNumberLabel = `${String(activeTrack.rank).padStart(2, '0')} / ${String(
+    tracks.length
+  ).padStart(2, '0')}`;
+
   return (
     <motion.section
       className={styles.stage}
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.95, filter: 'blur(6px)' }}
-      transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
-      aria-label="Ayomi's Midnight Playlist"
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      aria-label="Your Soundtrack"
     >
-      {/* Header Lockup */}
+      {/* Minimal Editorial Header — No Pill Badges, No Gradient Cliché */}
       <header className={styles.header}>
-        <span className={styles.eyebrow}>
-          <Music2 size={13} aria-hidden="true" />
-          <span>{eyebrow}</span>
-        </span>
+        <p className={styles.eyebrow}>{eyebrow}</p>
         <h2 className={styles.title}>{title}</h2>
         <p className={styles.subtitle}>{subtitle}</p>
       </header>
 
-      {/* Two-Column Celestial Vinyl Lounge */}
-      <div className={styles.loungeGrid}>
-        {/* Featured Spinning Vinyl & Inline Player Card */}
-        <div className={styles.spotlightCard}>
-          <div className={styles.spotlightTop}>
-            <span className={styles.rankBadge}>
-              <Disc3 size={13} aria-hidden="true" />
-              <span>{activeTrack.badge ?? `Top #${activeTrack.rank}`}</span>
+      {/* Unified Dark Obsidian Editorial Listening Sheet */}
+      <div className={styles.sheet}>
+        {/* Left / Top: Active Track Stage */}
+        <div className={styles.playerPane}>
+          <div className={styles.metaStrip}>
+            <span className={styles.metaMono}>
+              {trackNumberLabel}
+              {activeTrack.badge ? ` · ${activeTrack.badge}` : ''}
             </span>
-
             {isPlayingEmbed && (
-              <span className={styles.nowPlayingBadge} aria-live="polite">
+              <span className={styles.playingIndicator} aria-live="polite">
                 <span className={styles.eqBars} aria-hidden="true">
                   <span />
                   <span />
                   <span />
                 </span>
-                <span>Playing now</span>
+                <span>Playing</span>
               </span>
             )}
           </div>
@@ -136,11 +132,11 @@ export function PlaylistLoungeStage({
             {isPlayingEmbed && !hasLocalAudio ? (
               <motion.div
                 key={`player-${activeTrack.id}`}
-                className={styles.embedFrameWrap}
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.35 }}
+                className={styles.embedWrap}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25 }}
               >
                 <iframe
                   className={styles.youtubeIframe}
@@ -152,35 +148,31 @@ export function PlaylistLoungeStage({
               </motion.div>
             ) : (
               <motion.div
-                key={`vinyl-${activeTrack.id}`}
-                className={styles.vinylShowcase}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.38 }}
+                key={`cover-${activeTrack.id}`}
+                className={styles.coverStage}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25 }}
               >
-                {/* Physical Glossy Midnight Vinyl Disc Peeking Out Right */}
                 <div
                   className={`${styles.vinylDisc} ${isPlayingEmbed ? styles.vinylSpinning : ''}`}
                   aria-hidden="true"
                 >
                   <div className={styles.vinylGrooves} />
-                  <div className={styles.vinylLabel}>
-                    <span className={styles.vinylHole} />
-                  </div>
+                  <div className={styles.vinylCenter} />
                 </div>
 
-                {/* Crisp HD Square Album Sleeve */}
-                <div className={styles.albumSleeve}>
+                <div className={styles.coverBox}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={activeTrack.coverSrc}
                     alt={`${activeTrack.title} cover art`}
-                    className={styles.albumArt}
+                    className={styles.coverImg}
                   />
                   <button
                     type="button"
-                    className={styles.sleevePlayOverlay}
+                    className={styles.coverPlayBtn}
                     onClick={isPlayingEmbed ? stopPlayback : startPlayback}
                     aria-label={
                       isPlayingEmbed
@@ -189,9 +181,9 @@ export function PlaylistLoungeStage({
                     }
                   >
                     {isPlayingEmbed ? (
-                      <Pause size={22} fill="currentColor" />
+                      <Pause size={18} fill="currentColor" />
                     ) : (
-                      <Play size={22} fill="currentColor" style={{ marginLeft: 2 }} />
+                      <Play size={18} fill="currentColor" style={{ marginLeft: 2 }} />
                     )}
                   </button>
                 </div>
@@ -199,7 +191,6 @@ export function PlaylistLoungeStage({
             )}
           </AnimatePresence>
 
-          {/* Optional local MP3 player if user adds local audio files later */}
           {hasLocalAudio && activeTrack.localAudioSrc && (
             <audio
               ref={localAudioRef}
@@ -212,29 +203,28 @@ export function PlaylistLoungeStage({
             />
           )}
 
-          {/* Track Meta & Dedication Note */}
-          <div className={styles.trackMeta}>
+          {/* Left-Aligned Editorial Track Info */}
+          <div className={styles.trackInfo}>
             <h3 className={styles.trackTitle}>{activeTrack.title}</h3>
             <p className={styles.trackArtist}>{activeTrack.artist}</p>
             <p className={styles.trackNote}>{activeTrack.note}</p>
           </div>
 
-          {/* Primary Play / Stop + Direct YouTube Music Link */}
-          <div className={styles.cardActions}>
+          <div className={styles.controlsRow}>
             <button
               type="button"
-              className={styles.playToggleBtn}
+              className={styles.ivoryBtn}
               onClick={isPlayingEmbed ? stopPlayback : startPlayback}
             >
               {isPlayingEmbed ? (
                 <>
-                  <Pause size={15} aria-hidden="true" />
-                  <span>Stop & show vinyl</span>
+                  <Pause size={14} fill="currentColor" aria-hidden="true" />
+                  <span>Close player</span>
                 </>
               ) : (
                 <>
-                  <Play size={15} fill="currentColor" aria-hidden="true" />
-                  <span>Play right here</span>
+                  <Play size={14} fill="currentColor" aria-hidden="true" />
+                  <span>Play</span>
                 </>
               )}
             </button>
@@ -243,39 +233,35 @@ export function PlaylistLoungeStage({
               href={activeTrack.youtubeMusicUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={styles.ytMusicLink}
+              className={styles.textLink}
             >
               <span>YouTube Music</span>
-              <ExternalLink size={13} aria-hidden="true" />
+              <ArrowUpRight size={14} aria-hidden="true" />
             </a>
           </div>
         </div>
 
-        {/* Interactive Ranked Top 5 Tracklist */}
-        <div className={styles.tracklistPanel} aria-label="Ayomi's Top 5 Songs">
-          <div className={styles.listHeader}>
-            <span className={styles.listLabel}>Top 5 on Repeat</span>
-            <span className={styles.listHint}>Tap any song to spin</span>
+        {/* Right / Bottom: Hairline Editorial Tracklist */}
+        <div className={styles.listPane} aria-label="Your Top 5 Songs">
+          <div className={styles.listHeadingRow}>
+            <span>Tracklist</span>
+            <span>05 tracks</span>
           </div>
 
-          <ul className={styles.listRows}>
+          <ul className={styles.trackList}>
             {tracks.map((track, idx) => {
               const isSelected = idx === selectedIndex;
               const isTrackSpinning = isSelected && isPlayingEmbed;
 
               return (
-                <li key={track.id} className={styles.listRowItem}>
+                <li key={track.id} className={styles.trackListItem}>
                   <button
                     type="button"
                     className={`${styles.trackRow} ${isSelected ? styles.trackRowActive : ''}`}
                     onClick={() => handleSelectTrack(idx, true)}
                     aria-current={isSelected ? 'true' : undefined}
                   >
-                    <span
-                      className={`${styles.rowRank} ${track.rank === 1 ? styles.rowRankOne : ''}`}
-                    >
-                      {String(track.rank).padStart(2, '0')}
-                    </span>
+                    <span className={styles.rowIndex}>{track.rank}</span>
 
                     <span className={styles.rowThumbWrap}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -287,12 +273,12 @@ export function PlaylistLoungeStage({
                       />
                     </span>
 
-                    <span className={styles.rowInfo}>
+                    <span className={styles.rowText}>
                       <span className={styles.rowTitle}>{track.title}</span>
                       <span className={styles.rowArtist}>{track.artist}</span>
                     </span>
 
-                    <span className={styles.rowAction} aria-hidden="true">
+                    <span className={styles.rowStatus} aria-hidden="true">
                       {isTrackSpinning ? (
                         <span className={styles.eqBars}>
                           <span />
@@ -300,7 +286,7 @@ export function PlaylistLoungeStage({
                           <span />
                         </span>
                       ) : (
-                        <Play size={14} fill={isSelected ? 'currentColor' : 'none'} />
+                        <Play size={13} fill={isSelected ? 'currentColor' : 'none'} />
                       )}
                     </span>
                   </button>
@@ -311,25 +297,24 @@ export function PlaylistLoungeStage({
         </div>
       </div>
 
-      {/* Bottom Stage Navigation */}
-      <div className={styles.footerDock}>
+      {/* Minimal Bottom Navigation */}
+      <div className={styles.footerNav}>
         <button
           type="button"
-          className={styles.secondaryBtn}
+          className={styles.backBtn}
           onClick={() => handleLeave(onBackToAlbum)}
         >
-          <ArrowLeft size={15} aria-hidden="true" />
-          <span>Back to album</span>
+          <ArrowLeft size={14} aria-hidden="true" />
+          <span>Album</span>
         </button>
 
         <button
           type="button"
-          className={styles.continueBtn}
+          className={styles.nextBtn}
           onClick={() => handleLeave(onContinue)}
         >
-          <Heart size={15} fill="#f5b7d1" color="#f5b7d1" aria-hidden="true" />
-          <span>Reveal your 3D Photo Heart</span>
-          <Sparkles size={15} aria-hidden="true" />
+          <span>Continue to your heart</span>
+          <ArrowRight size={14} aria-hidden="true" />
         </button>
       </div>
     </motion.section>

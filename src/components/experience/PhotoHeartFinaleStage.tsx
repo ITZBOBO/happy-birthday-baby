@@ -224,7 +224,7 @@ export function PhotoHeartFinaleStage({
       <header className={styles.header}>
         <span className={styles.eyebrow}>{EXPERIENCE_CONTENT.projectTitle}</span>
         <h1 className={`${styles.title} celestial-shimmer-text`}>
-          Happy Birthday, {EXPERIENCE_CONTENT.recipient.fullName}
+          Happy Birthday, My Baby
         </h1>
       </header>
 
@@ -320,7 +320,7 @@ export function PhotoHeartFinaleStage({
         {onOpenPlaylist && (
           <button type="button" className={styles.secondaryAction} onClick={onOpenPlaylist}>
             <Music2 size={15} aria-hidden="true" />
-            <span>Her playlist</span>
+            <span>Your playlist</span>
           </button>
         )}
 

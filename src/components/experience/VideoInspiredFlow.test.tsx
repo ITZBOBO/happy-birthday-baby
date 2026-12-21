@@ -122,7 +122,7 @@ describe('New 60fps Video-Inspired Birthday Flow', () => {
 
     // Open cover -> Spread 1
     fireEvent.click(screen.getByRole('button', { name: /Open album/i }));
-    expect(await screen.findByText(/Happy Birthday, Ayomi Kemisola/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Happy Birthday, My Baby/i)).toBeInTheDocument();
 
     // Flip -> Spread 2
     fireEvent.click(screen.getByRole('button', { name: /Turn page/i }));
@@ -152,7 +152,7 @@ describe('New 60fps Video-Inspired Birthday Flow', () => {
       />
     );
 
-    expect(screen.getByText('Her Midnight Soundtrack')).toBeInTheDocument();
+    expect(screen.getByText('Your Soundtrack')).toBeInTheDocument();
     expect(screen.getAllByText('REVIVAL').length).toBeGreaterThan(0);
     expect(screen.getByText('Prayer No Dey Kill')).toBeInTheDocument();
     expect(screen.getByText('Reckless Lover')).toBeInTheDocument();
@@ -170,7 +170,7 @@ describe('New 60fps Video-Inspired Birthday Flow', () => {
     });
 
     // Continue smoothly into the 3D Photo Heart Finale
-    fireEvent.click(screen.getByRole('button', { name: /Reveal your 3D Photo Heart/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Continue to your heart/i }));
     expect(onContinue).toHaveBeenCalledTimes(1);
     expect(onPlaybackActiveChange).toHaveBeenCalledWith(false);
   });
@@ -190,10 +190,11 @@ describe('New 60fps Video-Inspired Birthday Flow', () => {
       />
     );
 
+    expect(screen.getByText('Happy Birthday, My Baby')).toBeInTheDocument();
     const tiles = screen.getAllByRole('button', { name: /View photo:/i });
     expect(tiles).toHaveLength(21);
 
-    fireEvent.click(screen.getByRole('button', { name: /Her playlist/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Your playlist/i }));
     expect(onOpenPlaylist).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole('button', { name: /Watch your surprise videos/i }));

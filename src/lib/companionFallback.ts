@@ -24,7 +24,7 @@ export const ACT_LABELS: Record<WebsiteAct, string> = {
   'particle-intro': '3-2-1 Countdown',
   celebration: 'Starry Celebration',
   'photo-book': '3D Photo Album',
-  playlist: 'Her Midnight Playlist',
+  playlist: 'Your Soundtrack',
   'heart-finale': '3D Photo Heart',
   'video-one': 'Surprise Video 1',
   'transition-bridge': 'Video Bridge',
@@ -64,10 +64,10 @@ export function generateCuratedCompanionReply(
 
     if (progress.currentAct === 'photo-book') {
       return {
-        reply: `${baseGreeting} Closing the final spread reveals your Midnight Playlist and then your 3D Photo Heart Finale!`,
+        reply: `${baseGreeting} Closing the final spread reveals Your Soundtrack and then your 3D Photo Heart Finale!`,
         mood: 'happy',
         source: 'curated',
-        suggestedAction: { label: 'Open Her Midnight Playlist', targetAct: 'playlist' },
+        suggestedAction: { label: 'Open Your Soundtrack', targetAct: 'playlist' },
       };
     }
 
@@ -145,19 +145,19 @@ export function generateCuratedCompanionReply(
     };
   }
 
-  // 5. Her Midnight Playlist / Top 5 Songs
+  // 5. Your Soundtrack / Top 5 Songs
   if (
     /\b(playlist|top songs|top 5|revival|anendlessocean|prayer no dey kill|reckless lover|paul tomisin|rahama|kaestrings|judah|dunsin|vinyl|soundtrack|songs)\b/i.test(
       q
     )
   ) {
     return {
-      reply: `Your Midnight Playlist spins all five of your YouTube Music Top Songs on glowing vinyl: #1 REVIVAL (Anendlessocean), #2 Prayer No Dey Kill, #3 Reckless Lover, #4 Rahama (Live), and #5 Judah (Live) 🎶 Tap any song to play it right here or open it in YouTube Music!`,
+      reply: `Your Soundtrack features all five of your YouTube Music Top Songs: #1 REVIVAL (Anendlessocean), #2 Prayer No Dey Kill, #3 Reckless Lover, #4 Rahama (Live), and #5 Judah (Live) 🎶 Tap any song to play it right here or open it in YouTube Music!`,
       mood: 'happy',
       source: 'curated',
       suggestedAction:
         progress.currentAct !== 'playlist'
-          ? { label: 'Open Her Midnight Playlist', targetAct: 'playlist' }
+          ? { label: 'Open Your Soundtrack', targetAct: 'playlist' }
           : undefined,
     };
   }
