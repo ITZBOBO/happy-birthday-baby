@@ -42,12 +42,12 @@ export const EXPERIENCE_CONTENT: ExperienceContentConfig = {
   },
 
   // --------------------------------------------------------------------------
-  // BACKGROUND ROMANTIC SONG (Optional MP3 in public/media/audio/special/)
-  // Built-in gentle celesta chord progression plays softly if file isn't added yet
+  // BACKGROUND ROMANTIC SONG (Plays seamlessly right after the 3-2-1 intro)
+  // Built-in gentle celesta chord progression plays softly if file is missing
   // --------------------------------------------------------------------------
   backgroundSong: {
-    src: '/media/audio/special/background-song.mp3',
-    title: 'Birthday Starlight',
+    src: '/media/audio/special/background-song.mp4',
+    title: 'Only Me & You',
   },
 
   // --------------------------------------------------------------------------

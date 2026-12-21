@@ -41,7 +41,7 @@ public/media/
     │   └── melody-02.mp3             # (Built-in celesta lullaby plays if omitted)
     └── special/
         ├── countdown-sound.mp4       # Installed! Act 1 beat-synced "3, 2, 1!" countdown audio
-        ├── background-song.mp3       # Optional: Romantic song playing throughout (with top-right toggle)
+        ├── background-song.mp4       # Installed! Romantic soundtrack playing right after the intro
         ├── garden-wish.mp3           # Optional: Voice note revealed after blowing out candles
         ├── final-promise.mp3         # Optional: Your recorded voice for the Final Promise letter
         └── ambient-starlight.mp3     # Optional: Soft ambient background loop

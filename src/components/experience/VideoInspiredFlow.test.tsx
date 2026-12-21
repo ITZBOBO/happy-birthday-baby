@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MotionConfig } from 'framer-motion';
+import { BackgroundMusicToggle } from './BackgroundMusicToggle';
 import { CelebrationStage } from './CelebrationStage';
 import { FlipPhotoBookStage } from './FlipPhotoBookStage';
 import { ParticleIntroStage } from './ParticleIntroStage';
@@ -68,6 +69,36 @@ describe('New 60fps Video-Inspired Birthday Flow', () => {
       expect(
         screen.queryByRole('button', { name: /Tap anywhere to start countdown with sound/i })
       ).not.toBeInTheDocument();
+    });
+
+    playSpy.mockRestore();
+    pauseSpy.mockRestore();
+  });
+
+  it('auto-plays the post-intro romantic soundtrack and pauses when muted for video', async () => {
+    const playSpy = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    const pauseSpy = vi
+      .spyOn(HTMLMediaElement.prototype, 'pause')
+      .mockImplementation(() => {});
+
+    const { container, rerender } = renderWithMotion(<BackgroundMusicToggle mutedForVideo={false} />);
+
+    const audio = container.querySelector('audio');
+    expect(audio).not.toBeNull();
+    expect(audio?.getAttribute('src')).toBe('/media/audio/special/background-song.mp4');
+
+    await waitFor(() => {
+      expect(playSpy).toHaveBeenCalled();
+    });
+
+    rerender(
+      <MotionConfig reducedMotion="always">
+        <BackgroundMusicToggle mutedForVideo />
+      </MotionConfig>
+    );
+
+    await waitFor(() => {
+      expect(pauseSpy).toHaveBeenCalled();
     });
 
     playSpy.mockRestore();
