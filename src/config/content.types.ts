@@ -17,6 +17,7 @@ export type WebsiteAct =
   | 'particle-intro'
   | 'celebration'
   | 'photo-book'
+  | 'playlist'
   | 'heart-finale'
   | 'video-one'
   | 'transition-bridge'
@@ -266,6 +267,32 @@ export interface ParticleIntroConfig {
   };
 }
 
+export interface PlaylistTrack {
+  id: string;
+  rank: number;
+  title: string;
+  artist: string;
+  /** Optional listening highlight shown on the #1 spotlight card */
+  badge?: string;
+  /** Short poetic note accompanying this track */
+  note: string;
+  /** HD square cover image path relative to /public */
+  coverSrc: string;
+  /** Verified official YouTube video ID for inline playback */
+  youtubeEmbedId: string;
+  /** Direct YouTube Music URL for listening in YouTube Music */
+  youtubeMusicUrl: string;
+  /** Optional local MP3 clip in /public/media/audio/playlist/ */
+  localAudioSrc?: string;
+}
+
+export interface PlaylistConfig {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  tracks: PlaylistTrack[];
+}
+
 export interface ExperienceContentConfig {
   recipient: {
     fullName: string;
@@ -285,6 +312,7 @@ export interface ExperienceContentConfig {
     subtitle: string;
   };
   bookSpreads: PhotoBookSpread[];
+  playlist: PlaylistConfig;
   invitation: {
     preludeLine: string;
     supportingMessage: string;

@@ -28,7 +28,14 @@ public/media/
 │   ├── ayomi-01.jpg                  # All 13 real portraits already loaded into the 3D album
 │   ├── ...                           # and 21-tile 3D Photo Heart Mosaic!
 │   └── ayomi-13.jpg
+├── playlist/
+│   ├── revival.jpg                   # Installed! HD square covers for Ayomi's Top 5 songs
+│   ├── prayer-no-dey-kill.jpg
+│   ├── reckless-lover.jpg
+│   ├── rahama-live.jpg
+│   └── judah-live.jpg
 └── audio/
+    ├── playlist/                     # Optional: Drop local .mp3 clips here to override YouTube embeds
     ├── memories/
     │   ├── memory-01.mp3             # Optional: Your recorded voice for album spreads
     │   └── memory-02.mp3

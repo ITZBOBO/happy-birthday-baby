@@ -180,6 +180,73 @@ export const EXPERIENCE_CONTENT: ExperienceContentConfig = {
   ],
 
   // --------------------------------------------------------------------------
+  // ACT 4: AYOMI'S MIDNIGHT VINYL PLAYLIST (HER REAL TOP 5 SONGS)
+  // --------------------------------------------------------------------------
+  playlist: {
+    eyebrow: "Ayomi's Top Songs",
+    title: 'Her Midnight Soundtrack',
+    subtitle: 'The five songs your heart keeps on repeat—spun in starlight just for you.',
+    tracks: [
+      {
+        id: 'track-01-revival',
+        rank: 1,
+        title: 'REVIVAL',
+        artist: 'Anendlessocean',
+        badge: '25 minutes • #1',
+        note: 'Your undisputed #1—deep, radiant, and full of life.',
+        coverSrc: '/media/playlist/revival.jpg',
+        youtubeEmbedId: 'Vptl4og6L2g',
+        youtubeMusicUrl: 'https://music.youtube.com/watch?v=nrb3dNx2Gok',
+        localAudioSrc: '/media/audio/playlist/revival.mp3',
+      },
+      {
+        id: 'track-02-prayer-no-dey-kill',
+        rank: 2,
+        title: 'Prayer No Dey Kill',
+        artist: 'Akinwande Philip Okikijesu',
+        note: 'Pure strength, joy, and unshakeable faith in every verse.',
+        coverSrc: '/media/playlist/prayer-no-dey-kill.jpg',
+        youtubeEmbedId: '8MFHCO1JbCs',
+        youtubeMusicUrl: 'https://music.youtube.com/watch?v=sWiDCI8WtO0',
+        localAudioSrc: '/media/audio/playlist/prayer-no-dey-kill.mp3',
+      },
+      {
+        id: 'track-03-reckless-lover',
+        rank: 3,
+        title: 'Reckless Lover',
+        artist: 'Paul Tomisin',
+        note: 'Tender, wholehearted worship that wraps the room in peace.',
+        coverSrc: '/media/playlist/reckless-lover.jpg',
+        youtubeEmbedId: 'ihRjJ1bmS1k',
+        youtubeMusicUrl: 'https://music.youtube.com/watch?v=YF9QN0ak1qg',
+        localAudioSrc: '/media/audio/playlist/reckless-lover.mp3',
+      },
+      {
+        id: 'track-04-rahama-live',
+        rank: 4,
+        title: 'Rahama (Live)',
+        artist: 'kaestrings',
+        note: 'Grace overflowing—a melody made for quiet, grateful nights.',
+        coverSrc: '/media/playlist/rahama-live.jpg',
+        youtubeEmbedId: 'KsRQqmzzOAc',
+        youtubeMusicUrl: 'https://music.youtube.com/watch?v=KsRQqmzzOAc',
+        localAudioSrc: '/media/audio/playlist/rahama-live.mp3',
+      },
+      {
+        id: 'track-05-judah-live',
+        rank: 5,
+        title: 'Judah (Live)',
+        artist: 'Dunsin Oyekan',
+        note: 'Big celebration energy—praise worthy of a brand-new year.',
+        coverSrc: '/media/playlist/judah-live.jpg',
+        youtubeEmbedId: 'eUNFNSf4fVw',
+        youtubeMusicUrl: 'https://music.youtube.com/watch?v=TPruCZJWEQw',
+        localAudioSrc: '/media/audio/playlist/judah-live.mp3',
+      },
+    ],
+  },
+
+  // --------------------------------------------------------------------------
   // STAGE 1: THE INVITATION
   // --------------------------------------------------------------------------
   invitation: {
@@ -751,9 +818,11 @@ export const EXPERIENCE_CONTENT: ExperienceContentConfig = {
       celebration:
         'Happy Birthday, Ayomi ✨ You’re on the Starry Celebration stage with the candlelit wishes and ukulele kitten! Tap "Open your photo album" whenever you’re ready to flip through your keepsake book.',
       'photo-book':
-        'Welcome to your 3D Flipping Photo Album, Ayomi 📖 There are 7 spreads (13 portraits of you!) with typewriter love notes above the book. Tap a page or "Turn page" to flip, or tap "Listen" to hear each note read aloud.',
+        'Welcome to your 3D Flipping Photo Album, Ayomi 📖 There are 7 spreads (13 portraits of you!) with typewriter love notes above the book. Tap a page or "Turn page" to flip—and closing the final spread reveals your Midnight Playlist!',
+      playlist:
+        'Look who paid attention to your Top Songs 🤭 Tap any of your 5 favorites—from #1 REVIVAL to Judah (Live)—to spin the vinyl and play it right here, then tap "Reveal your 3D Photo Heart" when you’re ready for the finale!',
       'heart-finale':
-        'You made it to your 3D Photo Heart Finale! 💖 Move across the heart to tilt it in 3D, tap any portrait tile to open it up close, and don’t miss "Watch your surprise videos" and "Read my promise" right below.',
+        'You made it to your 3D Photo Heart Finale! 💖 Move across the heart to tilt it in 3D, tap any portrait tile to open it up close, and don’t miss "Watch your surprise videos", "Read my promise", and "Her playlist" right below.',
       'video-one':
         'Sit back and enjoy your first surprise birthday video 🎬 There’s another personal video waiting right after it.',
       'transition-bridge':
@@ -780,7 +849,8 @@ export const EXPERIENCE_CONTENT: ExperienceContentConfig = {
       'Act 1 (Midnight Countdown): Opens immediately with falling lavender-and-pink Matrix letter rain and morphing starlight particles locked to a real "3, 2, 1!" countdown and song drop that spells "3 → 2 → 1 → HAPPY → BIRTHDAY → TO → AYOMI → KEMISOLA → ♥". It can be replayed anytime using the "Replay 3-2-1" button below the Photo Heart.',
       'Act 2 (Starry Night Celebration): Features glowing flickering candlelit "HAPPY BIRTHDAY" lettering for Ayomi Kemisola, drifting stars and floating blush hearts, and an animated ukulele-strumming kitten serenading her beneath the night sky, leading into the photo album.',
       'Act 3 (3D Flipping Photo Album): An interactive 3D perspective keepsake book titled "For Ayomi Kemisola" with a pearl cover showing two hands cradling a glowing heart. Inside are 7 full spreads featuring 13 portraits of Ayomi, each paired with a live typewriter love-note banner above the book, poetic captions on every photo, and a "Listen" toggle offering Read, AI Voice, or Bobo’s recorded voice narration.',
-      'Act 4 (3D Photo Heart Finale): Displays all 13 of Ayomi’s portraits sculpted into a sharp 21-tile floating 3D glowing heart (18 perimeter portraits + 3 forward hero portraits) that smoothly tilts in 3D as you move or drag across it. Tapping any tile opens that photo up close in a lightbox with its caption and narration controls.',
+      'Act 4 (Her Midnight Playlist): Right after closing the photo album (and reachable anytime from the finale), a glowing midnight vinyl listening lounge showcases Ayomi’s real YouTube Music Top 5 songs: #1 REVIVAL by Anendlessocean (25 minutes), #2 Prayer No Dey Kill by Akinwande Philip Okikijesu, #3 Reckless Lover by Paul Tomisin, #4 Rahama (Live) by kaestrings, and #5 Judah (Live) by Dunsin Oyekan. Each track spins on a celestial vinyl disc, plays via an embedded official YouTube player right inside the card (pausing background music automatically), and links directly to YouTube Music.',
+      'Act 5 (3D Photo Heart Finale): Displays all 13 of Ayomi’s portraits sculpted into a sharp 21-tile floating 3D glowing heart (18 perimeter portraits + 3 forward hero portraits) that smoothly tilts in 3D as you move or drag across it. Tapping any tile opens that photo up close in a lightbox with its caption and narration controls.',
       'Surprise Videos: Beneath the 3D Photo Heart, tapping "Watch your surprise videos" opens two back-to-back cinematic video cards—first a surprise birthday video, then a gentle bridge ("Okay... I have one more thing to show you."), followed by Bobo’s personal recorded birthday message.',
       'Final Promise Letter: Beneath the 3D Photo Heart, tapping "Read my promise" reveals a deeply sincere letter titled "To Keep Choosing You, Every Season"—communicating love, gratitude, steady support, and excitement for future memories together (note: it is a heartfelt commitment letter, not a marriage proposal). She can read it, listen via voice/AI narration, and tap "Hold this promise in the stars" for a glowing celesta chord moment.',
       'Music & Audio Controls: A circular sound button in the top-right corner plays gentle birthday background music (and automatically softens during videos and narration so two audio tracks never clash).',

@@ -7,6 +7,7 @@ import { CelebrationStage } from './CelebrationStage';
 import { FlipPhotoBookStage } from './FlipPhotoBookStage';
 import { ParticleIntroStage } from './ParticleIntroStage';
 import { PhotoHeartFinaleStage } from './PhotoHeartFinaleStage';
+import { PlaylistLoungeStage } from './PlaylistLoungeStage';
 import { CompanionOrb } from '@/components/companion/CompanionOrb';
 import { useExperienceStore } from '@/store/useExperienceStore';
 
@@ -133,26 +134,67 @@ describe('New 60fps Video-Inspired Birthday Flow', () => {
     }
     expect(await screen.findByText(/And those eyes/i)).toBeInTheDocument();
 
-    // Close back cover
-    fireEvent.click(screen.getByRole('button', { name: /Close & reveal finale/i }));
+    // Close back cover -> leads to Midnight Playlist
+    fireEvent.click(screen.getByRole('button', { name: /Close & hear your playlist/i }));
     expect(screen.getByText(/Closing/i)).toBeInTheDocument();
+  });
+
+  it('renders Ayomi’s Top 5 Midnight Vinyl Playlist, embeds YouTube playback, and transitions into the 3D Photo Heart', async () => {
+    const onContinue = vi.fn();
+    const onBackToAlbum = vi.fn();
+    const onPlaybackActiveChange = vi.fn();
+
+    const { container } = renderWithMotion(
+      <PlaylistLoungeStage
+        onContinue={onContinue}
+        onBackToAlbum={onBackToAlbum}
+        onPlaybackActiveChange={onPlaybackActiveChange}
+      />
+    );
+
+    expect(screen.getByText('Her Midnight Soundtrack')).toBeInTheDocument();
+    expect(screen.getAllByText('REVIVAL').length).toBeGreaterThan(0);
+    expect(screen.getByText('Prayer No Dey Kill')).toBeInTheDocument();
+    expect(screen.getByText('Reckless Lover')).toBeInTheDocument();
+    expect(screen.getByText('Rahama (Live)')).toBeInTheDocument();
+    expect(screen.getByText('Judah (Live)')).toBeInTheDocument();
+
+    // Tap track #5 Judah (Live) to spin and embed official YouTube player
+    fireEvent.click(screen.getByRole('button', { name: /Judah \(Live\)/i }));
+
+    await waitFor(() => {
+      const iframe = container.querySelector('iframe');
+      expect(iframe).not.toBeNull();
+      expect(iframe?.getAttribute('src')).toContain('youtube-nocookie.com/embed/eUNFNSf4fVw');
+      expect(onPlaybackActiveChange).toHaveBeenCalledWith(true);
+    });
+
+    // Continue smoothly into the 3D Photo Heart Finale
+    fireEvent.click(screen.getByRole('button', { name: /Reveal your 3D Photo Heart/i }));
+    expect(onContinue).toHaveBeenCalledTimes(1);
+    expect(onPlaybackActiveChange).toHaveBeenCalledWith(false);
   });
 
   it('renders the 18-tile 3D photo heart finale and opens both video gateway and final promise letter', async () => {
     const onOpenVideos = vi.fn();
     const onOpenAlbum = vi.fn();
+    const onOpenPlaylist = vi.fn();
     const onReplayAll = vi.fn();
 
     renderWithMotion(
       <PhotoHeartFinaleStage
         onOpenVideos={onOpenVideos}
         onOpenAlbum={onOpenAlbum}
+        onOpenPlaylist={onOpenPlaylist}
         onReplayAll={onReplayAll}
       />
     );
 
     const tiles = screen.getAllByRole('button', { name: /View photo:/i });
     expect(tiles).toHaveLength(21);
+
+    fireEvent.click(screen.getByRole('button', { name: /Her playlist/i }));
+    expect(onOpenPlaylist).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole('button', { name: /Watch your surprise videos/i }));
     expect(onOpenVideos).toHaveBeenCalledTimes(1);

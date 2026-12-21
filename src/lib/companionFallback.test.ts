@@ -26,7 +26,14 @@ describe('Bobo’s Little Messenger — Website-Aware Grounded Companion', () =>
       promiseCompleted: false,
     });
     expect(albumRes.reply).toContain('7 spreads');
-    expect(albumRes.suggestedAction?.targetAct).toBe('heart-finale');
+    expect(albumRes.suggestedAction?.targetAct).toBe('playlist');
+
+    const playlistRes = generateCuratedCompanionReply('What can I do on this page?', {
+      currentAct: 'playlist',
+      promiseCompleted: false,
+    });
+    expect(playlistRes.reply).toMatch(/REVIVAL/i);
+    expect(playlistRes.suggestedAction?.targetAct).toBe('heart-finale');
 
     const finaleRes = generateCuratedCompanionReply('What can I do on this page?', {
       currentAct: 'heart-finale',
@@ -34,6 +41,16 @@ describe('Bobo’s Little Messenger — Website-Aware Grounded Companion', () =>
     });
     expect(finaleRes.reply).toMatch(/3D Photo Heart Finale/i);
     expect(finaleRes.reply).toMatch(/Final Promise/i);
+  });
+
+  it('knows all 5 of Ayomi’s Top Songs in her Midnight Playlist', () => {
+    const res = generateCuratedCompanionReply('Tell me about her playlist and top songs', BASE_PROGRESS);
+    expect(res.reply).toMatch(/REVIVAL/i);
+    expect(res.reply).toMatch(/Prayer No Dey Kill/i);
+    expect(res.reply).toMatch(/Reckless Lover/i);
+    expect(res.reply).toMatch(/Rahama/i);
+    expect(res.reply).toMatch(/Judah/i);
+    expect(res.suggestedAction?.targetAct).toBe('playlist');
   });
 
   it('explains the 3-2-1 countdown, photo heart, videos, and promise with helpful navigation shortcuts', () => {

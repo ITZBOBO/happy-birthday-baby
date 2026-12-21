@@ -10,6 +10,7 @@ import { BackgroundMusicToggle } from '@/components/experience/BackgroundMusicTo
 import { ParticleIntroStage } from '@/components/experience/ParticleIntroStage';
 import { CelebrationStage } from '@/components/experience/CelebrationStage';
 import { FlipPhotoBookStage } from '@/components/experience/FlipPhotoBookStage';
+import { PlaylistLoungeStage } from '@/components/experience/PlaylistLoungeStage';
 import { PhotoHeartFinaleStage } from '@/components/experience/PhotoHeartFinaleStage';
 import { StageVideoCard } from '@/components/stages/StageVideoCard';
 import { StageTransitionBridge } from '@/components/stages/StageTransitionBridge';
@@ -21,19 +22,25 @@ import styles from './ExperienceShell.module.css';
 export function ExperienceShell() {
   const [act, setAct] = useState<WebsiteAct>('particle-intro');
   const [introRunKey, setIntroRunKey] = useState(0);
+  const [isPlaylistPlaying, setIsPlaylistPlaying] = useState(false);
 
   const isVideoAct = act === 'video-one' || act === 'video-two';
   const showStarryCanvas = act !== 'particle-intro';
   const showFloatingHearts =
-    act === 'celebration' || act === 'photo-book' || act === 'heart-finale';
+    act === 'celebration' ||
+    act === 'photo-book' ||
+    act === 'playlist' ||
+    act === 'heart-finale';
 
   const goTo = useCallback((next: WebsiteAct) => {
     audioManager.stopAll();
+    setIsPlaylistPlaying(false);
     setAct(next);
   }, []);
 
   const handleReplayAll = useCallback(() => {
     audioManager.stopAll();
+    setIsPlaylistPlaying(false);
     setIntroRunKey((k) => k + 1);
     setAct('particle-intro');
   }, []);
@@ -53,7 +60,9 @@ export function ExperienceShell() {
     <main className={styles.shell}>
       {showStarryCanvas && <StarryNightCanvas showFloatingHearts={showFloatingHearts} />}
 
-      {act !== 'particle-intro' && <BackgroundMusicToggle mutedForVideo={isVideoAct} />}
+      {act !== 'particle-intro' && (
+        <BackgroundMusicToggle mutedForVideo={isVideoAct || isPlaylistPlaying} />
+      )}
 
       <AnimatePresence mode="wait">
         {act === 'particle-intro' && (
@@ -73,7 +82,16 @@ export function ExperienceShell() {
         {act === 'photo-book' && (
           <FlipPhotoBookStage
             key="act-photo-book"
-            onComplete={() => goTo('heart-finale')}
+            onComplete={() => goTo('playlist')}
+          />
+        )}
+
+        {act === 'playlist' && (
+          <PlaylistLoungeStage
+            key="act-playlist"
+            onContinue={() => goTo('heart-finale')}
+            onBackToAlbum={() => goTo('photo-book')}
+            onPlaybackActiveChange={setIsPlaylistPlaying}
           />
         )}
 
@@ -82,6 +100,7 @@ export function ExperienceShell() {
             key="act-heart-finale"
             onOpenVideos={() => goTo('video-one')}
             onOpenAlbum={() => goTo('photo-book')}
+            onOpenPlaylist={() => goTo('playlist')}
             onReplayAll={handleReplayAll}
           />
         )}
@@ -120,7 +139,10 @@ export function ExperienceShell() {
       <DiscoveryToast />
 
       {/* Floating Bobo's Little Messenger aware of the current website stage */}
-      {(act === 'celebration' || act === 'photo-book' || act === 'heart-finale') && (
+      {(act === 'celebration' ||
+        act === 'photo-book' ||
+        act === 'playlist' ||
+        act === 'heart-finale') && (
         <CompanionOrb currentAct={act} onNavigateAct={handleCompanionNavigate} />
       )}
     </main>

@@ -415,7 +415,7 @@ export function FlipPhotoBookStage({ onComplete }: FlipPhotoBookStageProps) {
             {isClosedFront
               ? 'Open album'
               : flippedCount === spreads.length
-                ? 'Close & reveal finale ✨'
+                ? 'Close & hear your playlist ✨'
                 : 'Turn page'}
           </span>
           <ChevronRight size={15} aria-hidden="true" />

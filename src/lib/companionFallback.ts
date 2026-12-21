@@ -24,6 +24,7 @@ export const ACT_LABELS: Record<WebsiteAct, string> = {
   'particle-intro': '3-2-1 Countdown',
   celebration: 'Starry Celebration',
   'photo-book': '3D Photo Album',
+  playlist: 'Her Midnight Playlist',
   'heart-finale': '3D Photo Heart',
   'video-one': 'Surprise Video 1',
   'transition-bridge': 'Video Bridge',
@@ -63,10 +64,19 @@ export function generateCuratedCompanionReply(
 
     if (progress.currentAct === 'photo-book') {
       return {
-        reply: `${baseGreeting} Closing the final spread reveals your 3D Photo Heart Finale!`,
+        reply: `${baseGreeting} Closing the final spread reveals your Midnight Playlist and then your 3D Photo Heart Finale!`,
         mood: 'happy',
         source: 'curated',
-        suggestedAction: { label: 'Jump to 3D Photo Heart', targetAct: 'heart-finale' },
+        suggestedAction: { label: 'Open Her Midnight Playlist', targetAct: 'playlist' },
+      };
+    }
+
+    if (progress.currentAct === 'playlist') {
+      return {
+        reply: baseGreeting,
+        mood: 'happy',
+        source: 'curated',
+        suggestedAction: { label: 'Reveal 3D Photo Heart', targetAct: 'heart-finale' },
       };
     }
 
@@ -135,7 +145,24 @@ export function generateCuratedCompanionReply(
     };
   }
 
-  // 4. Surprise Videos specifically
+  // 5. Her Midnight Playlist / Top 5 Songs
+  if (
+    /\b(playlist|top songs|top 5|revival|anendlessocean|prayer no dey kill|reckless lover|paul tomisin|rahama|kaestrings|judah|dunsin|vinyl|soundtrack|songs)\b/i.test(
+      q
+    )
+  ) {
+    return {
+      reply: `Your Midnight Playlist spins all five of your YouTube Music Top Songs on glowing vinyl: #1 REVIVAL (Anendlessocean), #2 Prayer No Dey Kill, #3 Reckless Lover, #4 Rahama (Live), and #5 Judah (Live) 🎶 Tap any song to play it right here or open it in YouTube Music!`,
+      mood: 'happy',
+      source: 'curated',
+      suggestedAction:
+        progress.currentAct !== 'playlist'
+          ? { label: 'Open Her Midnight Playlist', targetAct: 'playlist' }
+          : undefined,
+    };
+  }
+
+  // 6. Surprise Videos specifically
   if (asksVideos) {
     return {
       reply: `There are two cinematic surprise videos waiting for you 🎬 Tap "Watch your surprise videos" beneath the 3D Photo Heart—first plays a special surprise clip, then a quiet transition note, and right after that is ${sender}'s personal birthday video message.`,
@@ -244,7 +271,7 @@ export function generateCuratedCompanionReply(
     )
   ) {
     return {
-      reply: `This is "${EXPERIENCE_CONTENT.projectTitle}"—a midnight-blue birthday website ${sender} made just for ${EXPERIENCE_CONTENT.recipient.fullName} ✨ It flows through four parts: your beat-synced 3-2-1 countdown, a starry ukulele celebration, a ${spreadCount}-spread 3D flipping photo album (13 portraits!), and a 3D Photo Heart Finale with surprise videos and a heartfelt Final Promise letter 💌`,
+      reply: `This is "${EXPERIENCE_CONTENT.projectTitle}"—a midnight-blue birthday website ${sender} made just for ${EXPERIENCE_CONTENT.recipient.fullName} ✨ It flows through five chapters: your beat-synced 3-2-1 countdown, a starry ukulele celebration, a ${spreadCount}-spread 3D flipping photo album (13 portraits!), your Top 5 Midnight Vinyl Playlist, and a 3D Photo Heart Finale with surprise videos and a heartfelt Final Promise letter 💌`,
       mood: 'happy',
       source: 'curated',
     };
