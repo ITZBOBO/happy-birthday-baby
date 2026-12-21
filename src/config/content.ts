@@ -737,17 +737,33 @@ export const EXPERIENCE_CONTENT: ExperienceContentConfig = {
   companion: {
     name: "Bobo's Little Messenger",
     roleDescription:
-      'A tiny glowing celestial star who guides Ayomi Kemisola around her birthday universe with warmth, playfulness, and gentle hints.',
+      'A tiny glowing celestial guide who knows everything about Ayomi Kemisola’s interactive birthday website—the 3-2-1 countdown, starry celebration, 3D photo album, 3D photo heart, surprise videos, and Final Promise.',
     ambientWhispers: [
-      "You're just getting started 🤭",
-      "There's something special hiding around here.",
-      'Someone put a lot of love into this little world.',
-      'Would you like a hint?',
-      'Every island has its own quiet little magic.',
+      'Someone put a lot of love into this little website 🤭',
+      'Ask me anything about this birthday world ✨',
+      'Psst… tap any portrait inside the 3D heart to view it up close 💗',
+      'Try tapping "Listen" in your photo album to hear the notes read aloud 🎧',
+      "Don't miss the surprise videos & Final Promise waiting below the heart 💌",
     ],
+    stageGreetings: {
+      'particle-intro':
+        'Hold tight—the midnight 3-2-1 particle countdown is unfolding just for you, Ayomi ✨',
+      celebration:
+        'Happy Birthday, Ayomi ✨ You’re on the Starry Celebration stage with the candlelit wishes and ukulele kitten! Tap "Open your photo album" whenever you’re ready to flip through your keepsake book.',
+      'photo-book':
+        'Welcome to your 3D Flipping Photo Album, Ayomi 📖 There are 7 spreads (13 portraits of you!) with typewriter love notes above the book. Tap a page or "Turn page" to flip, or tap "Listen" to hear each note read aloud.',
+      'heart-finale':
+        'You made it to your 3D Photo Heart Finale! 💖 Move across the heart to tilt it in 3D, tap any portrait tile to open it up close, and don’t miss "Watch your surprise videos" and "Read my promise" right below.',
+      'video-one':
+        'Sit back and enjoy your first surprise birthday video 🎬 There’s another personal video waiting right after it.',
+      'transition-bridge':
+        'Pause for a heartbeat—Bobo has one more personal birthday video waiting right behind this screen ✨',
+      'video-two':
+        'This is Bobo’s personal birthday message recorded just for you, Ayomi 💌',
+    },
     destinationGreetings: {
       universe:
-        'Welcome to your little universe, Ayomi ✨ Tap any glowing island—or ask me if you want a hint about hidden stars.',
+        'Welcome to your birthday website, Ayomi ✨ Ask me anything about the 3-2-1 countdown, your 3D photo album, the glowing photo heart, the videos, or Bobo’s promise.',
       'memory-island':
         'This is Memory Island. Tap any floating frame to step inside, read the note, or listen along.',
       'heart-observatory':
@@ -760,25 +776,26 @@ export const EXPERIENCE_CONTENT: ExperienceContentConfig = {
         'Let’s walk slowly here. This is the quietest and most heartfelt corner of the whole universe.',
     },
     knowledgeFacts: [
-      'This entire interactive universe is titled "A World Made For You" and was created as a birthday gift specifically for Ayomi Kemisola.',
-      'The creator goes by Bobo (configurable in src/config/content.ts).',
-      'There are five destinations in this universe: Memory Island, Heart Observatory, Birthday Garden, Dream Room, and Our Tomorrow.',
-      'Lighting stars in the Heart Observatory unlocks a special memory on Memory Island (at 3 stars) and a silver music box in the Dream Room (at 5 stars).',
-      'There is a locked envelope in the Dream Room protected by a gentle riddle whose answer is her own name.',
-      'There are four hidden secret discoveries tucked across the universe: a shy wandering star in the open galaxy sky, a faint whispering star in the Heart Observatory, a midnight moonflower in the Birthday Garden, and a starlight keepsake jar in the Dream Room.',
-      'The final destination, Our Tomorrow, holds a heartfelt birthday promise letter about love, appreciation, support, and future memories together.',
-      'Note to owner: Add any real shared facts, favourite treats, or approved hints here so the companion can warmly reference them without ever making anything up.',
+      'This interactive birthday website is titled "A World Made For You" and was crafted by Bobo specifically for Ayomi Kemisola in a midnight-blue, soft-lavender, silver, and glowing blush-pink aesthetic.',
+      'Act 1 (Midnight Countdown): Opens immediately with falling lavender-and-pink Matrix letter rain and morphing starlight particles locked to a real "3, 2, 1!" countdown and song drop that spells "3 → 2 → 1 → HAPPY → BIRTHDAY → TO → AYOMI → KEMISOLA → ♥". It can be replayed anytime using the "Replay 3-2-1" button below the Photo Heart.',
+      'Act 2 (Starry Night Celebration): Features glowing flickering candlelit "HAPPY BIRTHDAY" lettering for Ayomi Kemisola, drifting stars and floating blush hearts, and an animated ukulele-strumming kitten serenading her beneath the night sky, leading into the photo album.',
+      'Act 3 (3D Flipping Photo Album): An interactive 3D perspective keepsake book titled "For Ayomi Kemisola" with a pearl cover showing two hands cradling a glowing heart. Inside are 7 full spreads featuring 13 portraits of Ayomi, each paired with a live typewriter love-note banner above the book, poetic captions on every photo, and a "Listen" toggle offering Read, AI Voice, or Bobo’s recorded voice narration.',
+      'Act 4 (3D Photo Heart Finale): Displays all 13 of Ayomi’s portraits sculpted into a sharp 21-tile floating 3D glowing heart (18 perimeter portraits + 3 forward hero portraits) that smoothly tilts in 3D as you move or drag across it. Tapping any tile opens that photo up close in a lightbox with its caption and narration controls.',
+      'Surprise Videos: Beneath the 3D Photo Heart, tapping "Watch your surprise videos" opens two back-to-back cinematic video cards—first a surprise birthday video, then a gentle bridge ("Okay... I have one more thing to show you."), followed by Bobo’s personal recorded birthday message.',
+      'Final Promise Letter: Beneath the 3D Photo Heart, tapping "Read my promise" reveals a deeply sincere letter titled "To Keep Choosing You, Every Season"—communicating love, gratitude, steady support, and excitement for future memories together (note: it is a heartfelt commitment letter, not a marriage proposal). She can read it, listen via voice/AI narration, and tap "Hold this promise in the stars" for a glowing celesta chord moment.',
+      'Music & Audio Controls: A circular sound button in the top-right corner plays gentle birthday background music (and automatically softens during videos and narration so two audio tracks never clash).',
+      'Note to owner: You can add real shared facts, favorite treats, or approved birthday notes right here in src/config/content.ts so Bobo’s Little Messenger can reference them without ever inventing memories.',
     ],
     unknownFactReplies: [
       "Ooh, Bobo kept that one just between the two of you—he didn't tell a little star like me! 🤭",
-      "Hmm, I only know the starlight secrets Bobo whispered to me, and that isn't one of them. Ask him directly—I bet he'll smile.",
-      "My tiny celestial memory doesn't have that one! Want a hint about one of the hidden surprises in this universe instead? ✨",
+      "Hmm, I only know about this birthday website and the notes Bobo shared with me. Ask him directly—I bet he'll smile ✨",
+      "My tiny starlight memory only knows what's inside this website! Want a tour of the photo album, 3D heart, videos, or promise instead? 💌",
     ],
     quickPrompts: [
-      'Give me a hint ✨',
-      'What can I explore here?',
-      'Are there any secrets?',
-      'Tell me about this world',
+      "What's on this website? ✨",
+      'What can I do on this page?',
+      'How does the photo album work?',
+      'Tell me about the videos & promise 💌',
     ],
   },
 };

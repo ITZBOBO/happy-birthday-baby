@@ -6,6 +6,7 @@ import { CelebrationStage } from './CelebrationStage';
 import { FlipPhotoBookStage } from './FlipPhotoBookStage';
 import { ParticleIntroStage } from './ParticleIntroStage';
 import { PhotoHeartFinaleStage } from './PhotoHeartFinaleStage';
+import { CompanionOrb } from '@/components/companion/CompanionOrb';
 import { useExperienceStore } from '@/store/useExperienceStore';
 
 function renderWithMotion(ui: ReactNode) {
@@ -130,5 +131,19 @@ describe('New 60fps Video-Inspired Birthday Flow', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Hold this promise in the stars/i }));
     expect(useExperienceStore.getState().promiseCompleted).toBe(true);
+  });
+
+  it('opens the rebuilt website-aware AI companion and triggers quick-jump navigation', async () => {
+    const onNavigateAct = vi.fn();
+    renderWithMotion(<CompanionOrb currentAct="photo-book" onNavigateAct={onNavigateAct} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Open Bobo's Little Messenger/i }));
+    expect(screen.getByText(/Website guide • 3D Photo Album/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Tell me about the videos & promise/i }));
+    const jumpBtn = await screen.findByRole('button', { name: /Go to 3D Photo Heart/i });
+    fireEvent.click(jumpBtn);
+
+    expect(onNavigateAct).toHaveBeenCalledWith('heart-finale');
   });
 });

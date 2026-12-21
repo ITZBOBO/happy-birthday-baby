@@ -221,41 +221,128 @@ export function FlipPhotoBookStage({ onComplete }: FlipPhotoBookStageProps) {
                 }}
               >
                 {/* FRONT FACE */}
-                <div className={styles.pageFace}>
+                <div className={`${styles.pageFace} ${isFirstSheet ? styles.coverFace : ''}`}>
                   {isFirstSheet ? (
                     <div className={styles.coverFront}>
+                      {/* Debossed physical binding spine on the left */}
+                      <span className={styles.coverSpine} aria-hidden="true" />
+                      {/* Fine champagne-lavender double foil border frame */}
+                      <span className={styles.coverFoilFrame} aria-hidden="true" />
+
                       <div className={styles.coverTop}>
-                        <span className={styles.coverEyebrow}>Keepsake Album</span>
+                        <span className={styles.coverEyebrow}>✦ Keepsake Album ✦</span>
                         <h2 className={styles.coverTitle}>{EXPERIENCE_CONTENT.bookCover.title}</h2>
+                        <span className={styles.coverRule} aria-hidden="true" />
                       </div>
 
-                      {/* Iconic cute hands cradling a glowing heart (matches 00:16–00:17) */}
-                      <svg viewBox="0 0 180 120" width="142" height="96" fill="none" aria-hidden="true">
-                        <path
-                          d="M90 54 C90 42 74 34 66 44 C58 54 70 68 90 80 C110 68 122 54 114 44 C106 34 90 42 90 54 Z"
-                          fill="#f472b6"
-                        />
-                        {/* Cute left hand */}
-                        <path
-                          d="M34 112 C34 90 42 74 54 74 C60 74 63 80 65 88 L72 78 C77 73 83 78 79 86 L71 102 C68 110 62 114 54 114 Z"
-                          fill="#ffffff"
-                          stroke="#334155"
-                          strokeWidth="3"
-                          strokeLinejoin="round"
-                        />
-                        {/* Cute right hand */}
-                        <path
-                          d="M146 112 C146 90 138 74 126 74 C120 74 117 80 115 88 L108 78 C103 73 97 78 101 86 L109 102 C112 110 118 114 126 114 Z"
-                          fill="#ffffff"
-                          stroke="#334155"
-                          strokeWidth="3"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
+                      {/* Fine-line celestial hands cradling a luminous faceted blush heart */}
+                      <div className={styles.coverEmblemWrap} aria-hidden="true">
+                        <svg viewBox="0 0 210 144" className={styles.coverEmblemSvg} fill="none">
+                          <defs>
+                            <radialGradient id="emblemAura" cx="50%" cy="44%" r="48%">
+                              <stop offset="0%" stopColor="#fbcfe8" stopOpacity="0.72" />
+                              <stop offset="55%" stopColor="#ddd6fe" stopOpacity="0.28" />
+                              <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+                            </radialGradient>
+                            <linearGradient id="roseHeartGrad" x1="25%" y1="12%" x2="75%" y2="92%">
+                              <stop offset="0%" stopColor="#fbcfe8" />
+                              <stop offset="38%" stopColor="#f472b6" />
+                              <stop offset="100%" stopColor="#db2777" />
+                            </linearGradient>
+                            <linearGradient id="handPorcelain" x1="0%" y1="0%" x2="100%" y2="100%">
+                              <stop offset="0%" stopColor="#ffffff" />
+                              <stop offset="100%" stopColor="#f3e8ff" />
+                            </linearGradient>
+                            <linearGradient id="foilArc" x1="0%" y1="0%" x2="100%" y2="0%">
+                              <stop offset="0%" stopColor="#c4b5fd" stopOpacity="0.15" />
+                              <stop offset="50%" stopColor="#d8b4fe" stopOpacity="0.85" />
+                              <stop offset="100%" stopColor="#f9a8d4" stopOpacity="0.15" />
+                            </linearGradient>
+                          </defs>
+
+                          {/* Radiant pastel aura behind emblem */}
+                          <circle cx="105" cy="64" r="56" fill="url(#emblemAura)" />
+
+                          {/* Delicate celestial orbit arc */}
+                          <path
+                            d="M42 74 A64 64 0 0 1 168 74"
+                            stroke="url(#foilArc)"
+                            strokeWidth="1.2"
+                            strokeDasharray="2 5"
+                          />
+
+                          {/* Luminous Faceted Rose-Blush Heart */}
+                          <path
+                            d="M105 51 C105 37 86 28 77 40 C68 51 82 68 105 83 C128 68 142 51 133 40 C124 28 105 37 105 51 Z"
+                            fill="url(#roseHeartGrad)"
+                          />
+                          {/* Soft inner gloss highlight on upper left lobe */}
+                          <path
+                            d="M84 44 C88 38 96 38 99 44"
+                            stroke="#fff5f7"
+                            strokeWidth="2.4"
+                            strokeLinecap="round"
+                            opacity="0.82"
+                          />
+
+                          {/* Graceful Slender Left Hand Cupping the Heart */}
+                          <path
+                            d="M48 118 C48 104 54 90 66 85 C72 82.5 78 86 82 91 L90 83 C95 79 100 84 96 90 L86 105 C81 112 72 118 61 120 Z"
+                            fill="url(#handPorcelain)"
+                            stroke="#7c6d9c"
+                            strokeWidth="1.65"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                          <path
+                            d="M66 95 C72 95 77 98 81 102"
+                            stroke="#a78bfa"
+                            strokeWidth="1.15"
+                            strokeLinecap="round"
+                            opacity="0.65"
+                          />
+
+                          {/* Graceful Slender Right Hand Cupping the Heart */}
+                          <path
+                            d="M162 118 C162 104 156 90 144 85 C138 82.5 132 86 128 91 L120 83 C115 79 110 84 114 90 L124 105 C129 112 138 118 149 120 Z"
+                            fill="url(#handPorcelain)"
+                            stroke="#7c6d9c"
+                            strokeWidth="1.65"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                          <path
+                            d="M144 95 C138 95 133 98 129 102"
+                            stroke="#a78bfa"
+                            strokeWidth="1.15"
+                            strokeLinecap="round"
+                            opacity="0.65"
+                          />
+
+                          {/* Tiny 4-Point Foil Starlight Sparkles */}
+                          <path
+                            d="M105 14 L106.8 19 L111.8 20.8 L106.8 22.6 L105 27.6 L103.2 22.6 L98.2 20.8 L103.2 19 Z"
+                            fill="#c084fc"
+                            opacity="0.88"
+                          />
+                          <path
+                            d="M54 54 L55.2 57.5 L58.7 58.7 L55.2 59.9 L54 63.4 L52.8 59.9 L49.3 58.7 L52.8 57.5 Z"
+                            fill="#f472b6"
+                            opacity="0.78"
+                          />
+                          <path
+                            d="M156 54 L157.2 57.5 L160.7 58.7 L157.2 59.9 L156 63.4 L154.8 59.9 L151.3 58.7 L154.8 57.5 Z"
+                            fill="#f472b6"
+                            opacity="0.78"
+                          />
+                          <circle cx="72" cy="34" r="2" fill="#d8b4fe" opacity="0.85" />
+                          <circle cx="138" cy="34" r="2" fill="#f9a8d4" opacity="0.85" />
+                        </svg>
+                      </div>
 
                       <span className={styles.coverTapCue}>
                         <Sparkles size={13} aria-hidden="true" />
-                        <span>{EXPERIENCE_CONTENT.bookCover.subtitle}</span>
+                        <span>Tap to open</span>
                       </span>
                     </div>
                   ) : frontSpread ? (

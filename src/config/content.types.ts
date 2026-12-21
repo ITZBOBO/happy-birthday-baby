@@ -13,6 +13,15 @@ export type DestinationId =
   | 'dream-room'
   | 'our-tomorrow';
 
+export type WebsiteAct =
+  | 'particle-intro'
+  | 'celebration'
+  | 'photo-book'
+  | 'heart-finale'
+  | 'video-one'
+  | 'transition-bridge'
+  | 'video-two';
+
 export type DiscoveryTier = 'open' | 'locked' | 'secret';
 
 export type UnlockCondition =
@@ -201,9 +210,11 @@ export interface DestinationSummary {
 export interface CompanionConfig {
   name: string;
   roleDescription: string;
-  /** Ambient whispered lines that appear gently in the universe */
+  /** Ambient whispered lines that appear gently above the companion orb */
   ambientWhispers: string[];
-  /** Context-aware greetings per destination */
+  /** Context-aware greetings per active website stage */
+  stageGreetings: Record<WebsiteAct, string>;
+  /** Legacy destination greetings preserved for backward compatibility */
   destinationGreetings: Record<DestinationId | 'universe', string>;
   /**
    * Grounded facts ONLY. The AI companion is strictly instructed never to

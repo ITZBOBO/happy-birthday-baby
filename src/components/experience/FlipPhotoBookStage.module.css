@@ -6,24 +6,25 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(1rem, 2.8vh, 1.75rem);
-  padding: clamp(3.8rem, 7vh, 4.8rem) clamp(0.85rem, 3vw, 2rem) clamp(2rem, 4vh, 3rem);
+  gap: clamp(1rem, 2.6vh, 1.65rem);
+  padding: clamp(3.8rem, 7vh, 4.8rem) clamp(0.85rem, 3vw, 2rem) clamp(2.2rem, 4.5vh, 3.2rem);
   z-index: 15;
 }
 
-/* Top Typewriter Message Card (inspired by 00:19–00:27 of the reference video) */
+/* Top Typewriter Message Card — Pearlescent Frosted Silk */
 .noteBanner {
   position: relative;
   width: min(620px, 94vw);
-  min-height: 78px;
-  padding: 1rem 1.5rem;
+  min-height: 76px;
+  padding: 0.95rem 1.55rem;
   border-radius: 18px;
-  background: rgba(248, 250, 252, 0.94);
-  color: #161d3a;
+  background: linear-gradient(145deg, rgba(255, 253, 251, 0.96), rgba(246, 240, 255, 0.94));
+  color: #1b1536;
   box-shadow:
-    0 18px 46px rgba(3, 6, 20, 0.55),
-    0 0 32px rgba(196, 181, 253, 0.28);
-  border: 1px solid rgba(221, 214, 254, 0.65);
+    0 14px 36px rgba(3, 6, 20, 0.45),
+    0 0 28px rgba(196, 181, 253, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(221, 214, 254, 0.72);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -33,7 +34,7 @@
 .bannerHearts {
   position: absolute;
   top: -10px;
-  right: 14px;
+  right: 16px;
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -44,10 +45,10 @@
 .typewriterText {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: clamp(1.18rem, 1rem + 0.75vw, 1.58rem);
+  font-size: clamp(1.16rem, 0.98rem + 0.72vw, 1.54rem);
   font-weight: 500;
   line-height: 1.4;
-  color: #161d3a;
+  color: #1b1536;
 }
 
 .cursor {
@@ -69,13 +70,16 @@
 /* Tactile Real CSS 3D Perspective Book — Portrait-Proportioned Spread */
 .bookScene {
   position: relative;
-  --book-height: clamp(340px, 55dvh, 500px);
+  --book-height: clamp(355px, 56dvh, 510px);
   height: var(--book-height);
-  width: min(94vw, calc(var(--book-height) * 1.24));
-  perspective: 1900px;
+  width: min(94vw, calc(var(--book-height) * 1.26));
+  perspective: 1950px;
   display: flex;
   align-items: center;
   justify-content: center;
+  /* Single unified soft ambient shadow under the whole book (no 8x stacked black box!) */
+  filter: drop-shadow(0 24px 38px rgba(2, 5, 18, 0.62))
+    drop-shadow(0 0 34px rgba(167, 139, 250, 0.16));
 }
 
 .bookTrack {
@@ -114,74 +118,184 @@
   transform: rotateY(-180deg);
 }
 
+/* Clean inner paper crease ONLY — zero stacked opaque outer shadow! */
 .pageFace {
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  border-radius: 4px 16px 16px 4px;
+  border-radius: 3px 16px 16px 3px;
   overflow: hidden;
-  background: #f8fafc;
-  box-shadow:
-    0 18px 42px rgba(2, 5, 18, 0.58),
-    inset 10px 0 22px rgba(15, 23, 42, 0.1);
+  background: #fdfcff;
+  box-shadow: inset 12px 0 22px rgba(30, 27, 75, 0.08);
+}
+
+/* Physical layered cream page edges peeking out the right side of the closed hardcover */
+.coverFace {
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+}
+
+.coverFace::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  right: -7px;
+  width: 9px;
+  border-radius: 0 5px 5px 0;
+  background: repeating-linear-gradient(
+    90deg,
+    #f6f1fc 0px,
+    #f6f1fc 1.5px,
+    #dcd2ee 1.5px,
+    #dcd2ee 2.5px
+  );
+  border-top: 1px solid rgba(196, 181, 253, 0.45);
+  border-right: 1px solid rgba(196, 181, 253, 0.55);
+  border-bottom: 1px solid rgba(196, 181, 253, 0.45);
+  box-shadow: inset 2px 0 4px rgba(30, 27, 75, 0.14);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: opacity 240ms ease;
+  z-index: -1;
+}
+
+.sheetFlipped .coverFace::after {
+  opacity: 0;
 }
 
 .pageBack {
   transform: rotateY(180deg);
-  border-radius: 16px 4px 4px 16px;
-  box-shadow:
-    0 18px 42px rgba(2, 5, 18, 0.58),
-    inset -10px 0 22px rgba(15, 23, 42, 0.1);
+  border-radius: 16px 3px 3px 16px;
+  box-shadow: inset -12px 0 22px rgba(30, 27, 75, 0.08);
 }
 
-/* Iconic Pearl Front Cover with Cute Hands Framing a Glowing Blush Heart */
+/* Artisan Heirloom Silk-Ivory Hardcover */
 .coverFront {
+  position: relative;
   width: 100%;
   height: 100%;
-  padding: 1.5rem 1.2rem;
+  padding: clamp(1.45rem, 3vh, 1.95rem) clamp(1.1rem, 2.4vw, 1.5rem) clamp(1.2rem, 2.4vh, 1.55rem)
+    clamp(1.55rem, 3vw, 1.95rem);
+  border-radius: 4px 16px 16px 4px;
+  overflow: hidden;
   background:
-    radial-gradient(circle at 50% 35%, rgba(245, 183, 209, 0.22), transparent 62%),
-    linear-gradient(165deg, #ffffff 0%, #f5f3ff 65%, #ede9fe 100%);
-  border: 1px solid rgba(196, 181, 253, 0.55);
+    radial-gradient(circle at 56% 42%, rgba(251, 207, 232, 0.3), transparent 62%),
+    radial-gradient(circle at 25% 85%, rgba(221, 214, 254, 0.28), transparent 56%),
+    linear-gradient(158deg, #fffdfb 0%, #faf6ff 54%, #f2e9fe 100%);
+  border: 1px solid rgba(221, 214, 254, 0.78);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset -1px 0 0 rgba(196, 181, 253, 0.45);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   text-align: center;
-  color: #161d3a;
+  color: #1b1536;
+}
+
+/* Tactile debossed left book spine crease */
+.coverSpine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 18px;
+  background: linear-gradient(
+    90deg,
+    rgba(139, 92, 246, 0.16) 0%,
+    rgba(255, 255, 255, 0.55) 45%,
+    rgba(109, 40, 217, 0.14) 78%,
+    rgba(255, 255, 255, 0.75) 100%
+  );
+  border-right: 1px solid rgba(167, 139, 250, 0.28);
+  pointer-events: none;
+}
+
+/* Delicate champagne-lavender inner foil frame */
+.coverFoilFrame {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  bottom: 11px;
+  left: 25px;
+  border-radius: 3px 10px 10px 3px;
+  border: 1px solid rgba(196, 164, 232, 0.45);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.42),
+    inset 0 0 0 4px rgba(244, 178, 204, 0.25);
+  pointer-events: none;
 }
 
 .coverTop {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.35rem;
-  margin-top: 0.5rem;
+  gap: 0.42rem;
+  margin-top: 0.35rem;
 }
 
 .coverEyebrow {
-  font-size: 0.68rem;
-  letter-spacing: 0.2em;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #6d28d9;
+  color: #7c3aed;
 }
 
 .coverTitle {
   font-family: var(--font-display);
-  font-size: clamp(1.3rem, 1rem + 1vw, 1.85rem);
+  font-size: clamp(1.38rem, 1.05rem + 1.05vw, 1.92rem);
   font-weight: 600;
-  color: #161d3a;
-  line-height: 1.15;
+  color: #1b1536;
+  line-height: 1.14;
+  letter-spacing: 0.01em;
+}
+
+.coverRule {
+  width: 48px;
+  height: 1.5px;
+  margin-top: 0.18rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #d8b4fe 30%, #f472b6 70%, transparent);
+}
+
+.coverEmblemWrap {
+  position: relative;
+  z-index: 2;
+  width: clamp(138px, 34vw, 178px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.coverEmblemSvg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
 
 .coverTapCue {
-  font-size: 0.78rem;
-  color: #64748b;
+  position: relative;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  animation: softPulse 2.2s ease-in-out infinite;
+  justify-content: center;
+  gap: 0.38rem;
+  padding: 0.38rem 0.92rem;
+  border-radius: var(--radius-pill);
+  background: rgba(124, 58, 237, 0.075);
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  font-size: 0.73rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: #5b4880;
+  white-space: nowrap;
+  animation: softPulse 2.4s ease-in-out infinite;
 }
 
 .coverBack {
@@ -204,7 +318,7 @@
   width: 100%;
   height: 100%;
   padding: clamp(5px, 0.9vw, 9px);
-  background: #f8fafc;
+  background: #fdfcff;
   display: flex;
   flex-direction: column;
 }
@@ -232,7 +346,12 @@
   right: 0;
   bottom: 0;
   padding: 1.4rem 0.65rem 0.55rem;
-  background: linear-gradient(180deg, transparent 0%, rgba(5, 9, 24, 0.78) 65%, rgba(5, 9, 24, 0.9) 100%);
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(5, 9, 24, 0.78) 65%,
+    rgba(5, 9, 24, 0.9) 100%
+  );
   color: rgba(248, 250, 252, 0.95);
   font-size: clamp(0.68rem, 0.64rem + 0.16vw, 0.78rem);
   line-height: 1.32;
@@ -282,59 +401,105 @@
   color: rgba(221, 214, 254, 0.7);
 }
 
-.pageCaption {
-  padding-top: 0.45rem;
-  font-size: clamp(0.7rem, 0.66rem + 0.18vw, 0.8rem);
-  color: #334155;
-  text-align: center;
-  line-height: 1.35;
-  min-height: 2.1rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Controls Below the Book */
+/* Controls Below the Book — Sleek Frosted Twilight Dock */
 .controlsBar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.65rem;
+  gap: 0.58rem;
+  padding: 0.38rem 0.48rem;
+  border-radius: var(--radius-pill);
+  background: rgba(8, 15, 38, 0.56);
+  border: 1px solid rgba(196, 181, 253, 0.16);
+  backdrop-filter: blur(14px);
 }
 
 .navPill {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.56rem 1.15rem;
+  gap: 0.36rem;
+  padding: 0.54rem 1.08rem;
   border-radius: var(--radius-pill);
-  background: rgba(12, 22, 54, 0.78);
-  border: 1px solid rgba(196, 181, 253, 0.32);
-  backdrop-filter: blur(12px);
+  background: rgba(15, 26, 62, 0.72);
+  border: 1px solid rgba(196, 181, 253, 0.26);
   color: var(--color-starlight);
   font-size: 0.82rem;
-  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  font-weight: 500;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+}
+
+.navPill:disabled {
+  opacity: 0.36;
+  cursor: default;
 }
 
 .navPill:hover:not(:disabled) {
-  transform: translateY(-2px);
+  transform: translateY(-1.5px);
   border-color: rgba(245, 183, 209, 0.55);
-  box-shadow: 0 0 22px rgba(196, 181, 253, 0.28);
+  box-shadow: 0 0 20px rgba(196, 181, 253, 0.26);
 }
 
 .primaryPill {
-  background: linear-gradient(135deg, rgba(30, 58, 138, 0.92), rgba(109, 64, 178, 0.88));
-  border-color: rgba(245, 183, 209, 0.48);
+  background: linear-gradient(135deg, #27449c 0%, #5b3ca8 55%, #7c3f98 100%);
+  border-color: rgba(245, 183, 209, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 6px 20px rgba(91, 60, 168, 0.4);
 }
 
 .pageCounter {
   font-family: var(--font-code);
-  font-size: 0.76rem;
-  color: var(--color-lavender);
-  padding: 0 0.45rem;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: rgba(221, 214, 254, 0.85);
+  padding: 0 0.42rem;
 }
 
 .narrationWrap {
   width: min(540px, 94vw);
+}
+
+@media (max-width: 520px) {
+  .bookScene {
+    --book-height: clamp(290px, 47dvh, 355px);
+  }
+
+  .coverFront {
+    padding: 1.15rem 0.72rem 1rem 1.22rem;
+  }
+
+  .coverSpine {
+    width: 13px;
+  }
+
+  .coverFoilFrame {
+    top: 8px;
+    right: 8px;
+    bottom: 8px;
+    left: 18px;
+  }
+
+  .coverEyebrow {
+    font-size: 0.52rem;
+    letter-spacing: 0.16em;
+  }
+
+  .coverTitle {
+    font-size: 1.24rem;
+  }
+
+  .coverEmblemWrap {
+    width: 118px;
+  }
+
+  .coverTapCue {
+    padding: 0.3rem 0.72rem;
+    font-size: 0.66rem;
+  }
+
+  .navPill {
+    padding: 0.48rem 0.88rem;
+    font-size: 0.76rem;
+  }
 }

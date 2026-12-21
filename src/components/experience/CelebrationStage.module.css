@@ -6,121 +6,290 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 2rem 1.25rem;
+  padding: clamp(3.6rem, 7vh, 5rem) 1.25rem clamp(2.5rem, 6vh, 4rem);
   z-index: 15;
   text-align: center;
 }
 
+/* Soft radial midnight cushion so floating background hearts frame the hero cleanly */
+.centerVignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 340px 380px at 50% 49%,
+    rgba(6, 11, 30, 0.72) 0%,
+    rgba(6, 11, 30, 0.34) 56%,
+    transparent 82%
+  );
+}
+
 .card {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.1rem;
+  gap: clamp(0.85rem, 2.2vh, 1.3rem);
   max-width: 460px;
 }
 
+/* Sculpted Wax-Candle HAPPY BIRTHDAY Typography */
 .candlesHeading {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.55rem;
 }
 
 .candleRow {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: 0.32rem;
+  gap: clamp(0.28rem, 1.1vw, 0.52rem);
 }
 
 .letterCandle {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
 }
 
-.miniFlame {
-  width: 7px;
-  height: 11px;
+.candleAssembly {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.flameWrap {
+  position: relative;
+  width: 10px;
+  height: 14px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform-origin: center bottom;
+  animation: candleFlicker 1.15s ease-in-out infinite alternate;
+  transition: opacity 280ms ease, transform 280ms ease;
+}
+
+.flameOut {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.35);
+}
+
+.flameOuter {
+  position: absolute;
+  bottom: 0;
+  width: 8px;
+  height: 12px;
+  border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
+  background: radial-gradient(circle at 50% 68%, #fef08a 0%, #fbbf24 52%, #fb923c 100%);
+  box-shadow:
+    0 0 10px rgba(253, 224, 71, 0.85),
+    0 0 22px rgba(251, 146, 60, 0.45);
+}
+
+.flameCore {
+  position: relative;
+  width: 3.5px;
+  height: 6px;
+  margin-bottom: 1.5px;
   border-radius: 50% 50% 45% 45%;
-  background: radial-gradient(circle at 50% 70%, #fffbeb 0%, #fde68a 52%, #fb923c 100%);
-  box-shadow: 0 0 10px rgba(253, 230, 138, 0.9);
-  animation: candleFlicker 0.9s ease-in-out infinite alternate;
+  background: #ffffff;
+}
+
+.candleWick {
+  width: 1px;
+  height: 2px;
+  background: rgba(254, 243, 199, 0.75);
+}
+
+.candleStick {
+  width: 3.5px;
+  height: 9px;
+  border-radius: 1.5px 1.5px 1px 1px;
+  box-shadow: 0 0 6px rgba(253, 230, 138, 0.3);
 }
 
 @keyframes candleFlicker {
   0% {
-    transform: scale(1) rotate(-3deg);
-    opacity: 0.9;
+    transform: scale(0.96, 1.02) rotate(-3deg);
+  }
+  50% {
+    transform: scale(1.06, 0.96) rotate(2deg);
   }
   100% {
-    transform: scale(1.12, 0.94) rotate(4deg);
-    opacity: 1;
+    transform: scale(1, 1.07) rotate(-1.5deg);
   }
 }
 
 .candleLetter {
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 1.15rem + 1.5vw, 2.35rem);
+  font-size: clamp(1.55rem, 1.15rem + 1.65vw, 2.45rem);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  line-height: 1;
-  color: var(--color-starlight);
-  text-shadow:
-    0 0 18px rgba(196, 181, 253, 0.6),
-    0 0 32px rgba(245, 183, 209, 0.35);
+  letter-spacing: 0.05em;
+  line-height: 0.96;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 14px rgba(253, 230, 138, 0.25))
+    drop-shadow(0 4px 16px rgba(167, 139, 250, 0.35));
 }
 
+.letterTopRow {
+  background-image: linear-gradient(180deg, #fffbeb 0%, #f8fafc 45%, #ddd6fe 100%);
+}
+
+.letterBottomRow {
+  background-image: linear-gradient(180deg, #fff5f7 0%, #fbcfe8 55%, #d8b4fe 100%);
+}
+
+/* Plush Storybook Ukulele Kitten */
 .characterWrap {
   position: relative;
-  width: 170px;
-  height: 170px;
+  width: clamp(190px, 48vw, 224px);
+  height: clamp(182px, 46vw, 214px);
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: cuteBounce 2.2s ease-in-out infinite;
+  animation: gentleSerenade 3.2s ease-in-out infinite;
 }
 
-@keyframes cuteBounce {
+.kittySvg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 14px 28px rgba(4, 7, 21, 0.55));
+}
+
+.kittyTail {
+  transform-origin: 152px 172px;
+  animation: tailWag 2.4s ease-in-out infinite;
+}
+
+.musicNoteA {
+  animation: noteDriftA 2.8s ease-in-out infinite;
+}
+
+.musicNoteB {
+  animation: noteDriftB 3.2s ease-in-out infinite 0.5s;
+}
+
+@keyframes gentleSerenade {
   0%,
   100% {
-    transform: translateY(0) rotate(-2deg);
+    transform: translateY(0) rotate(-1.5deg);
   }
   50% {
-    transform: translateY(-9px) rotate(2deg);
+    transform: translateY(-7px) rotate(1.5deg);
   }
+}
+
+@keyframes tailWag {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes noteDriftA {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translateY(-7px) rotate(5deg);
+    opacity: 1;
+  }
+}
+
+@keyframes noteDriftB {
+  0%,
+  100% {
+    transform: translateY(0) rotate(3deg);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translateY(-6px) rotate(-5deg);
+    opacity: 1;
+  }
+}
+
+/* Recipient Name Lockup */
+.nameLockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: -0.25rem;
+}
+
+.nameStar {
+  font-size: 0.72rem;
+  color: rgba(245, 183, 209, 0.78);
+  text-shadow: 0 0 10px rgba(245, 183, 209, 0.65);
 }
 
 .forName {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: clamp(1.45rem, 1.15rem + 1vw, 2.05rem);
-  color: var(--color-lavender-soft);
+  font-size: clamp(1.65rem, 1.25rem + 1.25vw, 2.25rem);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  background-image: linear-gradient(120deg, #f8fafc 0%, #f5d0fe 55%, #fbcfe8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgba(221, 214, 254, 0.35));
 }
 
+/* Satin Glass Primary Pill CTA */
 .heartBtn {
-  margin-top: 0.4rem;
+  margin-top: 0.35rem;
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.78rem 1.7rem;
+  gap: 0.6rem;
+  padding: 0.84rem 1.85rem;
   border-radius: var(--radius-pill);
-  background: linear-gradient(135deg, rgba(30, 58, 138, 0.92), rgba(109, 64, 178, 0.88));
-  border: 1px solid rgba(245, 183, 209, 0.5);
-  color: var(--color-starlight);
-  font-size: 0.92rem;
+  background: linear-gradient(135deg, #27449c 0%, #5b3ca8 54%, #7c3f98 100%);
+  border: 1px solid rgba(245, 183, 209, 0.56);
+  color: #fffafd;
+  font-size: 0.93rem;
   font-weight: 500;
-  box-shadow: 0 0 28px rgba(245, 183, 209, 0.3);
-  transition: transform 200ms var(--ease-celestial), box-shadow 200ms ease;
+  letter-spacing: 0.015em;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 12px 32px rgba(76, 40, 145, 0.42),
+    0 0 26px rgba(245, 183, 209, 0.28);
+  transition: transform 220ms var(--ease-celestial), box-shadow 220ms ease, filter 220ms ease;
 }
 
 .heartBtn:hover {
-  transform: translateY(-2px) scale(1.03);
-  box-shadow: 0 0 40px rgba(245, 183, 209, 0.48);
+  transform: translateY(-2px) scale(1.025);
+  filter: brightness(1.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 16px 38px rgba(91, 60, 168, 0.55),
+    0 0 36px rgba(245, 183, 209, 0.44);
 }
 
 .hint {
-  font-size: 0.76rem;
-  color: var(--text-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+  color: rgba(226, 232, 240, 0.74);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .characterWrap,
+  .kittyTail,
+  .musicNoteA,
+  .musicNoteB,
+  .flameWrap {
+    animation: none;
+  }
 }

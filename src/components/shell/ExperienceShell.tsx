@@ -3,6 +3,7 @@
 import { useCallback, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { EXPERIENCE_CONTENT } from '@/config/content';
+import type { WebsiteAct } from '@/config/content.types';
 import { audioManager } from '@/lib/audioManager';
 import { StarryNightCanvas } from '@/components/experience/StarryNightCanvas';
 import { BackgroundMusicToggle } from '@/components/experience/BackgroundMusicToggle';
@@ -17,24 +18,8 @@ import { DiscoveryToast } from '@/components/shell/DiscoveryToast';
 import { CompanionOrb } from '@/components/companion/CompanionOrb';
 import styles from './ExperienceShell.module.css';
 
-type FlowAct =
-  | 'particle-intro'
-  | 'celebration'
-  | 'photo-book'
-  | 'heart-finale'
-  | 'video-one'
-  | 'transition-bridge'
-  | 'video-two';
-
-/**
- * Unified, silky-60fps Birthday Experience Shell for Ayomi Kemisola:
- * 1. Immediate 3-2-1 HAPPY BIRTHDAY TO AYOMI KEMISOLA ♥ Matrix Rain & Particle Morph
- * 2. Starry Night Cute Celebration Moment
- * 3. Interactive 3D Perspective Flipping Photo Book + Typewriter Love Notes
- * 4. 3D Floating Photo Heart Mosaic Finale + Seamless Personal Videos & Final Promise Letter
- */
 export function ExperienceShell() {
-  const [act, setAct] = useState<FlowAct>('particle-intro');
+  const [act, setAct] = useState<WebsiteAct>('particle-intro');
   const [introRunKey, setIntroRunKey] = useState(0);
 
   const isVideoAct = act === 'video-one' || act === 'video-two';
@@ -42,7 +27,7 @@ export function ExperienceShell() {
   const showFloatingHearts =
     act === 'celebration' || act === 'photo-book' || act === 'heart-finale';
 
-  const goTo = useCallback((next: FlowAct) => {
+  const goTo = useCallback((next: WebsiteAct) => {
     audioManager.stopAll();
     setAct(next);
   }, []);
@@ -52,6 +37,17 @@ export function ExperienceShell() {
     setIntroRunKey((k) => k + 1);
     setAct('particle-intro');
   }, []);
+
+  const handleCompanionNavigate = useCallback(
+    (target: WebsiteAct) => {
+      if (target === 'particle-intro') {
+        handleReplayAll();
+        return;
+      }
+      goTo(target);
+    },
+    [goTo, handleReplayAll]
+  );
 
   return (
     <main className={styles.shell}>
@@ -123,8 +119,10 @@ export function ExperienceShell() {
       <AudioNowPlayingBar />
       <DiscoveryToast />
 
-      {/* Subtle floating Bobo's Little Messenger tucked peacefully once in album or finale */}
-      {(act === 'photo-book' || act === 'heart-finale') && <CompanionOrb />}
+      {/* Floating Bobo's Little Messenger aware of the current website stage */}
+      {(act === 'celebration' || act === 'photo-book' || act === 'heart-finale') && (
+        <CompanionOrb currentAct={act} onNavigateAct={handleCompanionNavigate} />
+      )}
     </main>
   );
 }

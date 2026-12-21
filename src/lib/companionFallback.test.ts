@@ -6,31 +6,52 @@ import {
 } from './companionFallback';
 
 const BASE_PROGRESS: CompanionProgressContext = {
-  currentDestination: 'universe',
-  litStarsCount: 0,
-  unlockedPuzzles: [],
-  discoveredSecrets: [],
-  cakeWishMade: false,
+  currentAct: 'photo-book',
   promiseCompleted: false,
 };
 
-describe('Bobo’s Little Messenger — Grounded Curated Companion', () => {
-  it('offers the Dream Room riddle hint when asked for a hint in Dream Room', () => {
-    const res = generateCuratedCompanionReply('Give me a hint please', {
-      ...BASE_PROGRESS,
-      currentDestination: 'dream-room',
-    });
+describe('Bobo’s Little Messenger — Website-Aware Grounded Companion', () => {
+  it('explains the full 4-act birthday website accurately without legacy island references', () => {
+    const res = generateCuratedCompanionReply("What's on this website?", BASE_PROGRESS);
     expect(res.source).toBe('curated');
-    expect(res.reply).toBe(EXPERIENCE_CONTENT.unlockPuzzles['puzzle-dream-letter'].companionHint);
+    expect(res.reply).toMatch(/3-2-1 countdown/i);
+    expect(res.reply).toMatch(/photo album/i);
+    expect(res.reply).toMatch(/3D Photo Heart/i);
+    expect(res.reply).not.toMatch(/Memory Island|Heart Observatory|Dream Room/i);
   });
 
-  it('guides toward local undiscovered secrets once star milestones are met', () => {
-    const res = generateCuratedCompanionReply('Are there any secrets here?', {
-      ...BASE_PROGRESS,
-      currentDestination: 'birthday-garden',
-      litStarsCount: 5,
+  it('gives stage-specific guidance for the current active page', () => {
+    const albumRes = generateCuratedCompanionReply('What can I do on this page?', {
+      currentAct: 'photo-book',
+      promiseCompleted: false,
     });
-    expect(res.reply).toBe(EXPERIENCE_CONTENT.secretDiscoveries['secret-moonflower'].companionHint);
+    expect(albumRes.reply).toContain('7 spreads');
+    expect(albumRes.suggestedAction?.targetAct).toBe('heart-finale');
+
+    const finaleRes = generateCuratedCompanionReply('What can I do on this page?', {
+      currentAct: 'heart-finale',
+      promiseCompleted: false,
+    });
+    expect(finaleRes.reply).toMatch(/3D Photo Heart Finale/i);
+    expect(finaleRes.reply).toMatch(/Final Promise/i);
+  });
+
+  it('explains the 3-2-1 countdown, photo heart, videos, and promise with helpful navigation shortcuts', () => {
+    const countdown = generateCuratedCompanionReply('How do I replay the 3-2-1 countdown?', BASE_PROGRESS);
+    expect(countdown.reply).toMatch(/3, 2, 1/i);
+    expect(countdown.suggestedAction?.targetAct).toBe('particle-intro');
+
+    const videosAndPromise = generateCuratedCompanionReply(
+      'Tell me about the videos & promise',
+      BASE_PROGRESS
+    );
+    expect(videosAndPromise.reply).toMatch(/Watch your surprise videos/i);
+    expect(videosAndPromise.reply).toMatch(/Read my promise/i);
+    expect(videosAndPromise.suggestedAction?.targetAct).toBe('heart-finale');
+
+    const audio = generateCuratedCompanionReply('How do I turn on sound or narration?', BASE_PROGRESS);
+    expect(audio.reply).toMatch(/top-right/i);
+    expect(audio.reply).toMatch(/AI Voice/i);
   });
 
   it('never fabricates unprovided personal memories when asked unknown questions', () => {

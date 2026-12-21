@@ -1,27 +1,39 @@
 import { EXPERIENCE_CONTENT } from '@/config/content';
-import type { DestinationId } from '@/config/content.types';
+import type { WebsiteAct } from '@/config/content.types';
 
 export type CompanionMood = 'idle' | 'happy' | 'curious' | 'whispering';
 
 export interface CompanionProgressContext {
-  currentDestination: DestinationId | 'universe';
-  litStarsCount: number;
-  unlockedPuzzles: string[];
-  discoveredSecrets: string[];
-  cakeWishMade: boolean;
+  currentAct: WebsiteAct;
   promiseCompleted: boolean;
+}
+
+export interface CompanionSuggestedAction {
+  label: string;
+  targetAct: WebsiteAct;
 }
 
 export interface CompanionReply {
   reply: string;
   mood: CompanionMood;
   source: 'ai' | 'curated';
+  suggestedAction?: CompanionSuggestedAction;
 }
 
+export const ACT_LABELS: Record<WebsiteAct, string> = {
+  'particle-intro': '3-2-1 Countdown',
+  celebration: 'Starry Celebration',
+  'photo-book': '3D Photo Album',
+  'heart-finale': '3D Photo Heart',
+  'video-one': 'Surprise Video 1',
+  'transition-bridge': 'Video Bridge',
+  'video-two': 'Birthday Video',
+};
+
 /**
- * Curated, strictly grounded fallback brain for "Bobo's Little Messenger".
- * Guarantees the companion is warm, playful, context-aware, and helpful even
- * with zero AI API keys configured—and NEVER invents personal memories.
+ * Curated, strictly grounded brain for "Bobo's Little Messenger",
+ * tailored specifically to the live "A World Made For You" birthday website.
+ * Works with zero AI API keys configured and NEVER invents personal memories.
  */
 export function generateCuratedCompanionReply(
   userMessage: string,
@@ -29,104 +41,41 @@ export function generateCuratedCompanionReply(
 ): CompanionReply {
   const q = userMessage.toLowerCase().trim();
   const recipient = EXPERIENCE_CONTENT.recipient.shortName;
+  const sender = EXPERIENCE_CONTENT.sender.displayName;
+  const spreadCount = EXPERIENCE_CONTENT.bookSpreads.length;
 
-  // 1. Hints & secrets & locked items
-  if (/(hint|clue|stuck|secret|hidden|lock|unlock|riddle|puzzle|find|missing)/i.test(q)) {
-    // Check locked puzzle first if she's in the Dream Room or hasn't solved it
-    const unsolvedPuzzle = Object.values(EXPERIENCE_CONTENT.unlockPuzzles).find(
-      (p) => !progress.unlockedPuzzles.includes(p.id)
-    );
-    if (
-      unsolvedPuzzle &&
-      (progress.currentDestination === 'dream-room' || /(riddle|puzzle|envelope|letter|lock)/i.test(q))
-    ) {
-      return {
-        reply: unsolvedPuzzle.companionHint,
-        mood: 'whispering',
-        source: 'curated',
-      };
-    }
-
-    // Check starlight milestones
-    if (progress.litStarsCount < 3) {
-      return {
-        reply: `Try lighting ${3 - progress.litStarsCount} more star${3 - progress.litStarsCount === 1 ? '' : 's'} in the Heart Observatory—something lovely on Memory Island will unlock! ✨`,
-        mood: 'curious',
-        source: 'curated',
-      };
-    }
-
-    if (progress.litStarsCount < 5 && /(music|box|star|observatory|lock)/i.test(q)) {
-      return {
-        reply: `Light ${5 - progress.litStarsCount} more star${5 - progress.litStarsCount === 1 ? '' : 's'} in the Heart Observatory to wind the Silver Moon Lullaby in the Dream Room 🎶`,
-        mood: 'curious',
-        source: 'curated',
-      };
-    }
-
-    // Check undiscovered secret matching current destination first, then any remaining secret
-    const secrets = Object.values(EXPERIENCE_CONTENT.secretDiscoveries);
-    const localSecret = secrets.find(
-      (s) =>
-        s.destination === progress.currentDestination &&
-        !progress.discoveredSecrets.includes(s.id)
-    );
-    if (localSecret) {
-      return {
-        reply: localSecret.companionHint,
-        mood: 'whispering',
-        source: 'curated',
-      };
-    }
-
-    const nextSecret = secrets.find((s) => !progress.discoveredSecrets.includes(s.id));
-    if (nextSecret) {
-      return {
-        reply: nextSecret.companionHint,
-        mood: 'whispering',
-        source: 'curated',
-      };
-    }
-
-    if (unsolvedPuzzle) {
-      return {
-        reply: `There's still a wax-sealed riddle waiting in the Dream Room! ${unsolvedPuzzle.companionHint}`,
-        mood: 'whispering',
-        source: 'curated',
-      };
-    }
-
-    return {
-      reply: `Whoa, ${recipient}, you have an eye for starlight—you've found all the hidden secrets! Have you walked the quiet pathway in Our Tomorrow yet? ✨`,
-      mood: 'happy',
-      source: 'curated',
-    };
-  }
-
-  // 2. Destination-specific help ("what can I do here?", "explore", "next")
+  // 1. What can I do on this page / Current stage / Next / Guide
   if (
-    /(what can i|what do i|what is here|what('s| is) this|do here|explore|how do i|how does|where next|next|guide|help|destination|island)/i.test(
+    /(what can i|what do i|what('s| is) on this page|this page|right here|do here|where next|what next|how do i use this|guide|stuck)/i.test(
       q
     )
   ) {
-    const baseGreeting =
-      EXPERIENCE_CONTENT.companion.destinationGreetings[progress.currentDestination];
+    const baseGreeting = EXPERIENCE_CONTENT.companion.stageGreetings[progress.currentAct];
 
-    if (progress.currentDestination === 'universe') {
-      if (!progress.cakeWishMade) {
-        return {
-          reply: `${baseGreeting} P.S. The Birthday Garden candles are still glowing for your wish 🕯️`,
-          mood: 'happy',
-          source: 'curated',
-        };
-      }
-      if (!progress.promiseCompleted) {
-        return {
-          reply: `${baseGreeting} Whenever you're ready for the quietest part of tonight, tap Our Tomorrow.`,
-          mood: 'curious',
-          source: 'curated',
-        };
-      }
+    if (progress.currentAct === 'celebration') {
+      return {
+        reply: baseGreeting,
+        mood: 'happy',
+        source: 'curated',
+        suggestedAction: { label: 'Open 3D Photo Album', targetAct: 'photo-book' },
+      };
+    }
+
+    if (progress.currentAct === 'photo-book') {
+      return {
+        reply: `${baseGreeting} Closing the final spread reveals your 3D Photo Heart Finale!`,
+        mood: 'happy',
+        source: 'curated',
+        suggestedAction: { label: 'Jump to 3D Photo Heart', targetAct: 'heart-finale' },
+      };
+    }
+
+    if (progress.currentAct === 'heart-finale' && !progress.promiseCompleted) {
+      return {
+        reply: `${baseGreeting} P.S. You haven't sealed the Final Promise in the stars yet ✨`,
+        mood: 'whispering',
+        source: 'curated',
+      };
     }
 
     return {
@@ -136,25 +85,185 @@ export function generateCuratedCompanionReply(
     };
   }
 
-  // 3. About this world / birthday / creator
-  if (/(who|bobo|made|world|universe|about|birthday|ayomi|story|messenger)/i.test(q)) {
+  // 2. 3-2-1 Countdown / Matrix Rain / Replay
+  if (
+    /\b(countdown|3-2-1|321|3,\s*2,\s*1|matrix|rain|particle|particles|replay|start over|beginning|restart)\b/i.test(
+      q
+    )
+  ) {
     return {
-      reply: `Someone put a lot of love into this little world, ${recipient} 🤭 I'm ${EXPERIENCE_CONTENT.companion.name}—here to point you toward memories, constellations, wishes, letters, and a promise waiting in Our Tomorrow.`,
+      reply: `The opening opens with midnight lavender-and-pink Matrix rain and starlight particles synced to a real "3, 2, 1!" countdown that spells "HAPPY BIRTHDAY TO ${EXPERIENCE_CONTENT.recipient.fullName.toUpperCase()} ♥". You can replay it with sound anytime! ✨`,
+      mood: 'happy',
+      source: 'curated',
+      suggestedAction: {
+        label: 'Replay 3-2-1 countdown',
+        targetAct: 'particle-intro',
+      },
+    };
+  }
+
+  // 3. Both Videos & Final Promise together (e.g., quick prompt)
+  const asksVideos = /\b(video|videos|watch|clip|clips|movie|film|recorded)\b/i.test(q);
+  const asksPromise = /\b(promise|letter|ending|finale|tomorrow|future|seal)\b/i.test(q);
+
+  if (asksVideos && asksPromise) {
+    return {
+      reply: `Right below your 3D Photo Heart, you'll find two special buttons: "Watch your surprise videos" (two cinematic birthday video cards from ${sender} back-to-back) and "Read my promise" (a heartfelt letter about choosing and supporting you, complete with voice narration and a glowing starlight chime) 💌`,
+      mood: 'whispering',
+      source: 'curated',
+      suggestedAction:
+        progress.currentAct === 'heart-finale'
+          ? { label: 'Watch surprise videos', targetAct: 'video-one' }
+          : { label: 'Go to 3D Photo Heart', targetAct: 'heart-finale' },
+    };
+  }
+
+  // 4. 3D Flipping Photo Album / Book / Spreads / Typewriter Notes
+  if (
+    /\b(album|book|flip|flipping|turn page|next page|pages|spread|spreads|cover|typewriter)\b/i.test(
+      q
+    )
+  ) {
+    return {
+      reply: `Your 3D Photo Album has ${spreadCount} flipping spreads showcasing 13 portraits of you, ${recipient} 📖 Each spread types out a love note above the book, and you can tap pages (or "Turn page" / "Back") to flip—plus tap "Listen" to hear notes read aloud!`,
+      mood: 'happy',
+      source: 'curated',
+      suggestedAction:
+        progress.currentAct !== 'photo-book'
+          ? { label: 'Open 3D Photo Album', targetAct: 'photo-book' }
+          : undefined,
+    };
+  }
+
+  // 4. Surprise Videos specifically
+  if (asksVideos) {
+    return {
+      reply: `There are two cinematic surprise videos waiting for you 🎬 Tap "Watch your surprise videos" beneath the 3D Photo Heart—first plays a special surprise clip, then a quiet transition note, and right after that is ${sender}'s personal birthday video message.`,
+      mood: 'happy',
+      source: 'curated',
+      suggestedAction: {
+        label: 'Watch surprise videos',
+        targetAct: 'video-one',
+      },
+    };
+  }
+
+  // 5. Final Promise Letter specifically
+  if (asksPromise) {
+    const sealedLine = progress.promiseCompleted
+      ? `You already sealed it in the stars, ${recipient} ✨ You can still open "Read my promise" anytime to revisit ${sender}'s words or listen again.`
+      : `Tap "Read my promise" below the 3D Photo Heart to open ${sender}'s sincere Final Promise letter ("To Keep Choosing You, Every Season")—you can read it, listen along, and tap "Hold this promise in the stars" for a glowing chime 💌`;
+
+    return {
+      reply: sealedLine,
+      mood: 'whispering',
+      source: 'curated',
+      suggestedAction:
+        progress.currentAct !== 'heart-finale'
+          ? { label: 'Go to 3D Photo Heart', targetAct: 'heart-finale' }
+          : undefined,
+    };
+  }
+
+  // 6. 3D Photo Heart Mosaic / Photos / Tiles / Zoom
+  if (
+    /\b(heart|mosaic|photo|photos|picture|pictures|pic|pics|portrait|portraits|tile|tiles|zoom|lightbox|3d)\b/i.test(
+      q
+    )
+  ) {
+    return {
+      reply: `All 13 of your portraits come together into a floating 21-tile 3D Photo Heart! 💖 Move across the heart to tilt it gently in 3D, and tap any photo tile to open it full-screen with its caption and narration controls.`,
+      mood: 'happy',
+      source: 'curated',
+      suggestedAction:
+        progress.currentAct !== 'heart-finale'
+          ? { label: 'Open 3D Photo Heart', targetAct: 'heart-finale' }
+          : undefined,
+    };
+  }
+
+  // 7. Music, Audio, Sound, Voice Narration
+  if (
+    /\b(sound|music|song|audio|voice|listen|narration|narrate|mute|unmute|volume|speaker|quiet)\b/i.test(
+      q
+    )
+  ) {
+    return {
+      reply: `Tap the glowing music button in the top-right corner anytime to toggle the birthday soundtrack—it automatically softens during videos and narration 🎧 Inside the photo album, heart photo viewer, and Final Promise letter, you can choose Read, AI Voice, or ${sender}'s recorded voice!`,
       mood: 'happy',
       source: 'curated',
     };
   }
 
-  // 4. Warm greetings / thank you
-  if (/^(hi|hey|hello|heyy|thank|thanks|aww|cute|love)/i.test(q)) {
+  // 8. Starry Celebration / Ukulele Kitten / Candles
+  if (/\b(cat|kitty|kitten|ukulele|candle|candles|celebration|serenade|cake)\b/i.test(q)) {
     return {
-      reply: `Hehe, hi ${recipient}! You're just getting started 🤭 Tap around freely, or ask me for a hint anytime you feel curious.`,
+      reply: `Right after the 3-2-1 countdown, you land on the Starry Celebration stage—with glowing candlelit "HAPPY BIRTHDAY" letters, drifting hearts, and a tiny ukulele kitten serenading you under the midnight sky! 🎶✨`,
+      mood: 'happy',
+      source: 'curated',
+      suggestedAction:
+        progress.currentAct !== 'celebration'
+          ? { label: 'Visit Starry Celebration', targetAct: 'celebration' }
+          : undefined,
+    };
+  }
+
+  // 9. General help fallback (routes to current stage greeting)
+  if (/\b(help|how does it work|how does this work)\b/i.test(q)) {
+    return {
+      reply: EXPERIENCE_CONTENT.companion.stageGreetings[progress.currentAct],
       mood: 'happy',
       source: 'curated',
     };
   }
 
-  // 5. Never invent personal memories or facts we were not given
+  // 10. Hints / Fun interactive touches / Secrets / Surprises
+  if (/\b(hint|hints|clue|secret|secrets|hidden|surprise|surprises|easter egg|tip|tips)\b/i.test(q)) {
+    if (progress.currentAct === 'photo-book') {
+      return {
+        reply: `Little tip for the album: tap the "Listen" button in the bottom-right corner of any open spread to hear the note read aloud, and flip all the way past spread ${spreadCount} to unlock the glowing 3D Photo Heart! ✨`,
+        mood: 'whispering',
+        source: 'curated',
+      };
+    }
+    return {
+      reply: `Here are the sweetest touches tucked into this website: tilt the 3D Photo Heart by moving across it, tap any individual portrait tile to inspect it up close, watch both surprise videos, and tap "Hold this promise in the stars" inside the Final Promise letter for a celesta chime 🤭✨`,
+      mood: 'whispering',
+      source: 'curated',
+      suggestedAction:
+        progress.currentAct !== 'heart-finale'
+          ? { label: 'Explore 3D Photo Heart', targetAct: 'heart-finale' }
+          : undefined,
+    };
+  }
+
+  // 11. Website overview / What is this website / Who built it / Bobo / Ayomi
+  if (
+    /(what('s| is) (on |in )?(this|the) (web)?site|about (this|the) (web)?site|about this|tell me about|who made|who built|who created|how was this|tour|overview|everything|world made for you|bobo|ayomi|kemisola|birthday site|birthday website|messenger)/i.test(
+      q
+    )
+  ) {
+    return {
+      reply: `This is "${EXPERIENCE_CONTENT.projectTitle}"—a midnight-blue birthday website ${sender} made just for ${EXPERIENCE_CONTENT.recipient.fullName} ✨ It flows through four parts: your beat-synced 3-2-1 countdown, a starry ukulele celebration, a ${spreadCount}-spread 3D flipping photo album (13 portraits!), and a 3D Photo Heart Finale with surprise videos and a heartfelt Final Promise letter 💌`,
+      mood: 'happy',
+      source: 'curated',
+    };
+  }
+
+  // 12. Warm greetings / thanks / compliments
+  if (
+    /\b(hi|hey|heyy|hello|yo|good morning|good evening|thank|thanks|aww+|cute|sweet|love it|amazing|beautiful|happy birthday)\b/i.test(
+      q
+    )
+  ) {
+    return {
+      reply: `Hehe, hi ${recipient}! Happy Birthday ✨ Ask me anything about this website—your photo album, the 3D heart, the countdown, the videos, or ${sender}'s promise!`,
+      mood: 'happy',
+      source: 'curated',
+    };
+  }
+
+  // 13. Never invent personal memories or facts we were not given
   const fallbackList = EXPERIENCE_CONTENT.companion.unknownFactReplies;
   const pickIndex =
     Math.abs(q.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0)) % fallbackList.length;

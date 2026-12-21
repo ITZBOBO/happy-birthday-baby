@@ -2,12 +2,15 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Send, Sparkles, X } from 'lucide-react';
+import { ArrowRight, Send, Sparkles, X } from 'lucide-react';
 import { EXPERIENCE_CONTENT } from '@/config/content';
+import type { WebsiteAct } from '@/config/content.types';
 import { useExperienceStore } from '@/store/useExperienceStore';
 import {
+  ACT_LABELS,
   generateCuratedCompanionReply,
   type CompanionMood,
+  type CompanionSuggestedAction,
 } from '@/lib/companionFallback';
 import styles from './CompanionOrb.module.css';
 
@@ -15,31 +18,32 @@ interface ChatTurn {
   id: string;
   sender: 'bot' | 'user';
   text: string;
+  suggestedAction?: CompanionSuggestedAction;
 }
 
-export function CompanionOrb() {
+interface CompanionOrbProps {
+  currentAct?: WebsiteAct;
+  onNavigateAct?: (act: WebsiteAct) => void;
+}
+
+export function CompanionOrb({
+  currentAct = 'photo-book',
+  onNavigateAct,
+}: CompanionOrbProps) {
   const isOpen = useExperienceStore((s) => s.isCompanionOpen);
   const setOpen = useExperienceStore((s) => s.setCompanionOpen);
   const activeWhisper = useExperienceStore((s) => s.activeCompanionWhisper);
   const setWhisper = useExperienceStore((s) => s.setCompanionWhisper);
-
-  const activeDestination = useExperienceStore((s) => s.activeDestination);
-  const litStars = useExperienceStore((s) => s.litStars);
-  const unlockedPuzzles = useExperienceStore((s) => s.unlockedPuzzles);
-  const discoveredSecrets = useExperienceStore((s) => s.discoveredSecrets);
-  const cakeWishMade = useExperienceStore((s) => s.cakeWishMade);
   const promiseCompleted = useExperienceStore((s) => s.promiseCompleted);
 
   const [mood, setMood] = useState<CompanionMood>('idle');
   const [input, setInput] = useState('');
   const [isSending, setIsSending] = useState(false);
-  const [messages, setMessages] = useState<ChatTurn[]>(() => [
-    {
-      id: 'welcome-0',
-      sender: 'bot',
-      text: EXPERIENCE_CONTENT.companion.destinationGreetings.universe,
-    },
-  ]);
+  const [lockedWelcomeAct, setLockedWelcomeAct] = useState<WebsiteAct | null>(null);
+  const [messages, setMessages] = useState<ChatTurn[]>([]);
+
+  const welcomeAct = lockedWelcomeAct ?? currentAct;
+  const welcomeGreeting = EXPERIENCE_CONTENT.companion.stageGreetings[welcomeAct];
 
   const listRef = useRef<HTMLDivElement | null>(null);
   const whisperIdxRef = useRef(0);
@@ -75,6 +79,12 @@ export function CompanionOrb() {
     }
   }, [messages, isOpen]);
 
+  const handleActionJump = (targetAct: WebsiteAct) => {
+    if (!onNavigateAct) return;
+    setOpen(false);
+    onNavigateAct(targetAct);
+  };
+
   const sendMessage = async (text: string) => {
     const trimmed = text.trim();
     if (!trimmed || isSending) return;
@@ -90,17 +100,16 @@ export function CompanionOrb() {
       text: trimmed,
     };
 
+    if (!lockedWelcomeAct) {
+      setLockedWelcomeAct(currentAct);
+    }
     setMessages((prev) => [...prev, userTurn]);
     setInput('');
     setIsSending(true);
     setMood('curious');
 
     const progress = {
-      currentDestination: activeDestination ?? ('universe' as const),
-      litStarsCount: litStars.length,
-      unlockedPuzzles,
-      discoveredSecrets,
-      cakeWishMade,
+      currentAct,
       promiseCompleted,
     };
 
@@ -112,11 +121,20 @@ export function CompanionOrb() {
       });
 
       if (res.ok) {
-        const data = (await res.json()) as { reply?: string; mood?: CompanionMood };
+        const data = (await res.json()) as {
+          reply?: string;
+          mood?: CompanionMood;
+          suggestedAction?: CompanionSuggestedAction;
+        };
         if (data.reply) {
           setMessages((prev) => [
             ...prev,
-            { id: nextId('b'), sender: 'bot', text: data.reply as string },
+            {
+              id: nextId('b'),
+              sender: 'bot',
+              text: data.reply as string,
+              suggestedAction: data.suggestedAction,
+            },
           ]);
           setMood(data.mood ?? 'happy');
           setIsSending(false);
@@ -130,7 +148,12 @@ export function CompanionOrb() {
     const fallback = generateCuratedCompanionReply(trimmed, progress);
     setMessages((prev) => [
       ...prev,
-      { id: nextId('b'), sender: 'bot', text: fallback.reply },
+      {
+        id: nextId('b'),
+        sender: 'bot',
+        text: fallback.reply,
+        suggestedAction: fallback.suggestedAction,
+      },
     ]);
     setMood(fallback.mood);
     setIsSending(false);
@@ -156,7 +179,9 @@ export function CompanionOrb() {
                 </span>
                 <div>
                   <p className={styles.companionName}>{EXPERIENCE_CONTENT.companion.name}</p>
-                  <p className={styles.companionRole}>Your celestial guide ✨</p>
+                  <p className={styles.companionRole}>
+                    Website guide • {ACT_LABELS[currentAct]} ✨
+                  </p>
                 </div>
               </div>
               <button
@@ -170,12 +195,28 @@ export function CompanionOrb() {
             </div>
 
             <div ref={listRef} className={styles.messages}>
+              <div className={styles.msgBot}>
+                <p>{welcomeGreeting}</p>
+              </div>
               {messages.map((turn) => (
                 <div
                   key={turn.id}
                   className={turn.sender === 'bot' ? styles.msgBot : styles.msgUser}
                 >
-                  {turn.text}
+                  <p>{turn.text}</p>
+                  {turn.sender === 'bot' &&
+                    turn.suggestedAction &&
+                    onNavigateAct &&
+                    turn.suggestedAction.targetAct !== currentAct && (
+                      <button
+                        type="button"
+                        className={styles.actionJumpBtn}
+                        onClick={() => handleActionJump(turn.suggestedAction!.targetAct)}
+                      >
+                        <span>{turn.suggestedAction.label}</span>
+                        <ArrowRight size={13} aria-hidden="true" />
+                      </button>
+                    )}
                 </div>
               ))}
               {isSending && <div className={styles.msgBot}>Twinkling a thought… ✨</div>}
@@ -205,7 +246,7 @@ export function CompanionOrb() {
               <input
                 type="text"
                 className={styles.input}
-                placeholder="Ask for a hint or say hi…"
+                placeholder="Ask anything about this website…"
                 value={input}
                 maxLength={500}
                 onChange={(e) => setInput(e.target.value)}

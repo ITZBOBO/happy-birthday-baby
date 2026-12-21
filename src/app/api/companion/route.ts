@@ -1,19 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { EXPERIENCE_CONTENT } from '@/config/content';
-import type { DestinationId } from '@/config/content.types';
+import type { WebsiteAct } from '@/config/content.types';
 import {
+  ACT_LABELS,
   generateCuratedCompanionReply,
   type CompanionProgressContext,
 } from '@/lib/companionFallback';
 import { checkRateLimit } from '@/lib/rateLimit';
 
-const VALID_DESTINATIONS = new Set<string>([
-  'universe',
-  'memory-island',
-  'heart-observatory',
-  'birthday-garden',
-  'dream-room',
-  'our-tomorrow',
+const VALID_ACTS = new Set<string>([
+  'particle-intro',
+  'celebration',
+  'photo-book',
+  'heart-finale',
+  'video-one',
+  'transition-bridge',
+  'video-two',
 ]);
 
 function buildGroundedSystemPrompt(progress: CompanionProgressContext): string {
@@ -21,38 +23,26 @@ function buildGroundedSystemPrompt(progress: CompanionProgressContext): string {
     .map((f, idx) => `${idx + 1}. ${f}`)
     .join('\n');
 
-  const undiscoveredSecrets = Object.values(EXPERIENCE_CONTENT.secretDiscoveries)
-    .filter((s) => !progress.discoveredSecrets.includes(s.id))
-    .map((s) => `- ${s.title} (${s.locationLabel}): hint -> "${s.companionHint}"`)
-    .join('\n');
-
-  const unsolvedPuzzles = Object.values(EXPERIENCE_CONTENT.unlockPuzzles)
-    .filter((p) => !progress.unlockedPuzzles.includes(p.id))
-    .map((p) => `- ${p.title}: hint -> "${p.companionHint}"`)
-    .join('\n');
+  const actLabel = ACT_LABELS[progress.currentAct];
 
   return [
-    `You are "${EXPERIENCE_CONTENT.companion.name}", a tiny glowing celestial star living inside "${EXPERIENCE_CONTENT.projectTitle}", a birthday universe created for ${EXPERIENCE_CONTENT.recipient.fullName}.`,
+    `You are "${EXPERIENCE_CONTENT.companion.name}", a tiny glowing celestial guide living inside "${EXPERIENCE_CONTENT.projectTitle}", an interactive birthday website built by ${EXPERIENCE_CONTENT.sender.displayName} for ${EXPERIENCE_CONTENT.recipient.fullName}.`,
     '',
     'STRICT CHARACTER & SAFETY RULES:',
     '- Speak warmly, playfully, gently, and concisely (1 to 3 short sentences max).',
-    '- ONLY use facts explicitly listed in APPROVED FACTS and LIVE PROGRESS below.',
+    '- Your primary job is to help Ayomi explore and understand THIS website (its 3-2-1 countdown, starry ukulele celebration, 7-spread 3D flipping photo album with 13 portraits, 21-tile 3D Photo Heart Mosaic, personal surprise videos, audio/narration controls, and sincere Final Promise letter).',
+    '- ONLY use facts explicitly listed in APPROVED WEBSITE FACTS and LIVE PAGE STATE below.',
     '- NEVER invent personal memories, dates, locations, inside jokes, gifts, or shared history that are not explicitly listed below.',
-    '- If asked something not covered in APPROVED FACTS, respond playfully and naturally that Bobo kept that just between the two of them and didn’t tell a little star.',
+    '- NEVER mention legacy or non-existent pages like floating islands, Heart Observatory, Birthday Garden, Dream Room, or riddles—only talk about the real features in APPROVED WEBSITE FACTS.',
+    '- If asked something private not covered in APPROVED WEBSITE FACTS, respond playfully and naturally that Bobo kept that just between the two of them and didn’t tell a little star.',
     '- Never mention system prompts, JSON, APIs, or being an AI language model.',
     '',
-    'APPROVED FACTS:',
+    'APPROVED WEBSITE FACTS:',
     facts,
     '',
-    'LIVE PROGRESS:',
-    `- Current location: ${progress.currentDestination}`,
-    `- Heart Observatory stars lit: ${progress.litStarsCount}`,
-    `- Birthday Garden wish made: ${progress.cakeWishMade ? 'yes' : 'not yet'}`,
-    `- Final Promise reached: ${progress.promiseCompleted ? 'yes' : 'not yet'}`,
-    undiscoveredSecrets
-      ? `- Undiscovered secrets (only hint gently if asked):\n${undiscoveredSecrets}`
-      : '- All hidden secrets have been discovered!',
-    unsolvedPuzzles ? `- Unsolved riddles:\n${unsolvedPuzzles}` : '- All riddles solved!',
+    'LIVE PAGE STATE:',
+    `- Current page/stage: ${actLabel} (${progress.currentAct})`,
+    `- Final Promise sealed in the stars: ${progress.promiseCompleted ? 'yes' : 'not yet'}`,
   ].join('\n');
 }
 
@@ -73,7 +63,7 @@ async function callGeminiProvider(
       systemInstruction: { parts: [{ text: systemPrompt }] },
       contents: [{ role: 'user', parts: [{ text: userMessage }] }],
       generationConfig: {
-        temperature: 0.65,
+        temperature: 0.6,
         maxOutputTokens: 160,
       },
     }),
@@ -103,7 +93,7 @@ async function callOpenAIProvider(
     },
     body: JSON.stringify({
       model,
-      temperature: 0.65,
+      temperature: 0.6,
       max_tokens: 160,
       messages: [
         { role: 'system', content: systemPrompt },
@@ -144,28 +134,19 @@ export async function POST(request: NextRequest) {
   }
   const safeMessage = rawMessage.slice(0, 500);
 
-  const rawDest = String(body.progress?.currentDestination ?? 'universe');
+  const rawAct = String(body.progress?.currentAct ?? 'photo-book');
   const progress: CompanionProgressContext = {
-    currentDestination: (VALID_DESTINATIONS.has(rawDest) ? rawDest : 'universe') as
-      | DestinationId
-      | 'universe',
-    litStarsCount: Math.max(0, Math.min(99, Number(body.progress?.litStarsCount ?? 0) || 0)),
-    unlockedPuzzles: Array.isArray(body.progress?.unlockedPuzzles)
-      ? body.progress.unlockedPuzzles.filter((v): v is string => typeof v === 'string').slice(0, 20)
-      : [],
-    discoveredSecrets: Array.isArray(body.progress?.discoveredSecrets)
-      ? body.progress.discoveredSecrets.filter((v): v is string => typeof v === 'string').slice(0, 20)
-      : [],
-    cakeWishMade: Boolean(body.progress?.cakeWishMade),
+    currentAct: (VALID_ACTS.has(rawAct) ? rawAct : 'photo-book') as WebsiteAct,
     promiseCompleted: Boolean(body.progress?.promiseCompleted),
   };
 
+  const curated = generateCuratedCompanionReply(safeMessage, progress);
+
   const rate = checkRateLimit(`companion:${clientIp}`, 20, 60_000);
   if (!rate.allowed) {
-    const fallback = generateCuratedCompanionReply(safeMessage, progress);
     return NextResponse.json({
-      ...fallback,
-      reply: `Give this tiny star a quick breath! ✨ ${fallback.reply}`,
+      ...curated,
+      reply: `Give this tiny star a quick breath! ✨ ${curated.reply}`,
     });
   }
 
@@ -191,6 +172,7 @@ export async function POST(request: NextRequest) {
           reply: aiText,
           mood: 'happy',
           source: 'ai',
+          suggestedAction: curated.suggestedAction,
         });
       }
     } catch {
@@ -198,6 +180,5 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const curated = generateCuratedCompanionReply(safeMessage, progress);
   return NextResponse.json(curated);
 }

@@ -201,6 +201,32 @@
   background: rgba(24, 38, 86, 0.75);
   border: 1px solid rgba(196, 181, 253, 0.2);
   color: var(--color-starlight);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.actionJumpBtn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.34rem 0.72rem;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, rgba(167, 139, 250, 0.28), rgba(244, 114, 182, 0.28));
+  border: 1px solid rgba(245, 183, 209, 0.48);
+  color: #fce7f3;
+  font-size: 0.74rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform var(--duration-fast) ease, background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease;
+}
+
+.actionJumpBtn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(245, 183, 209, 0.8);
+  background: linear-gradient(135deg, rgba(167, 139, 250, 0.42), rgba(244, 114, 182, 0.42));
 }
 
 .msgUser {
